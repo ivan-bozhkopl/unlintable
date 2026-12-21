@@ -1,0 +1,14 @@
+{
+  "name": "unlintable",
+  "description": "AI checks for the team conventions your linter can't catch",
+  "owner": {
+    "name": "Ivan Bozhko"
+  },
+  "plugins": [
+    {
+      "name": "unlintable",
+      "source": "./plugins/unlintable",
+      "description": "Review code against your team's own judgment-based conventions, and write those conventions as rules"
+    }
+  ]
+}
