@@ -106,7 +106,7 @@ Run `/unlintable:check` (optionally naming a scope, paths, rule IDs or groups) a
 1. **Scope.** *Change* reviews your branch against the default branch, plus uncommitted and untracked files, which is what the pull request would merge. *Audit* reviews existing files as they are. It picks change when there is a diff and audit when there isn't, unless you say which.
 2. **Load.** It validates the rule files and reads them. A broken rule is listed under `Config issues:` instead of being silently skipped.
 3. **Select.** It compares each rule's `applies_when` with the code in scope. Rules that don't apply are listed under `Skipped:` with a reason, so you can see what was not checked. By default only `active` rules run. Name a rule or group (`RES001`, "the RES rules") and exactly those run, drafts included. Say "include draft RES rules" to add drafts to the active ones. Retired rules never run.
-4. **Check.** Each rule is checked on its own, so rules don't blur together. Larger reviews fan out to one subagent per rule.
+4. **Check.** Each rule is checked on its own, so rules don't blur together. Larger reviews fan out to one read-only subagent per rule, which can only read and search code.
 5. **Verify.** Every candidate finding is re-checked against the real code, and the rule's "Not a violation" list. The fix is checked too, so it doesn't swap one defect for another.
 6. **Report.** Findings are grouped by severity, each with a single concrete fix. `Checked:` and `Skipped:` are always printed, so a clean report shows what it covered.
 
@@ -206,6 +206,10 @@ These are optional extensions a team can build on top of the rules, not a roadma
 - **Move mechanical standards into pre-commit, templates and shared CI,** so the rules folder holds only what needs judgment.
 - **Grow rules one standard at a time,** and try each on a real service first, so noisy rules never reach everyone.
 - **Measure the effect:** how often it runs, what share of findings get fixed, and whether review comments about conventions go down.
+
+## Contributing
+
+See [`CLAUDE.md`](CLAUDE.md) for how the repository is laid out and how to work on it.
 
 ## License
 
