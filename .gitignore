@@ -1,0 +1,9 @@
+# skill-creator run results (kept next to each skill)
+*-workspace/
+
+# OS and editor
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

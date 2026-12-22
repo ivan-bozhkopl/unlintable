@@ -1,0 +1,11 @@
+{
+  "name": "unlintable",
+  "description": "Lint the unlintable: AI checks for the team conventions your linter can't catch",
+  "author": {
+    "name": "Ivan Bozhko"
+  },
+  "homepage": "https://github.com/ivan-bozhkopl/unlintable",
+  "repository": "https://github.com/ivan-bozhkopl/unlintable",
+  "license": "MIT",
+  "keywords": ["code-review", "conventions", "standards", "linter", "team"]
+}
