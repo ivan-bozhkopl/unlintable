@@ -142,6 +142,10 @@ A new rule is `active`, so it runs for everyone once its pull request is merged.
 
 To remove a rule, set `status: retired` and keep the file, so its ID stays taken.
 
+### Testing a rule
+
+A rule can have its own tests, called evals: small pieces of code with the findings you expect. They show whether a rule still catches violations and leaves look-alikes alone after you change it or take an engine update. `examples/evals/` has them for both example rules. To write your own, copy one into your fork and follow [`plugins/unlintable/evals/rules/README.md`](plugins/unlintable/evals/rules/README.md).
+
 ### Suppressing a finding
 
 Not supported yet: it is planned. Until then, if code that is fine keeps being flagged, add a "Not a violation" line to the rule.
