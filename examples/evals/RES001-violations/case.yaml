@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: RES001-violations
+description: >
+  Three calls that can wait forever: a requests session post without a timeout
+  (webhook.py:8), a Kafka flush with no argument (stream.py:13) and an httpx
+  post that turns off the library's default timeout (sms.py:8). Expect all
+  three, and nothing else.
+tags: [RES001, violations]
+context:
+  scaffold_script: place-files.sh

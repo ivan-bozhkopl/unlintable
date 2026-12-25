@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: RES002-look-alikes
+description: >
+  Retries that look wrong but aren't: an adapter policy that lists only
+  transient statuses (client.py), a worker that catches everything but
+  re-queues only what it classifies as transient (worker.py), many attempts
+  without backoff but only on connection errors and timeouts (stock.py), and a
+  test that retries a permanent error on purpose (tests/test_metrics.py,
+  testing metrics.py). Expect no findings.
+tags: [RES002, look-alikes]
+context:
+  scaffold_script: place-files.sh
