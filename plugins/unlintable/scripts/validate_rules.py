@@ -17,8 +17,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 GROUP_RE = re.compile(r"^(?P<prefix>[A-Z]{2,5})-[a-z0-9]+(?:-[a-z0-9]+)*$")
-FILE_RE = re.compile(r"^(?P<id>[A-Z]{2,5}\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
-ID_RE = re.compile(r"^(?P<prefix>[A-Z]{2,5})\d{3}$")
+FILE_RE = re.compile(r"^(?P<id>[A-Z]{2,5}[0-9]{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+ID_RE = re.compile(r"^(?P<prefix>[A-Z]{2,5})[0-9]{3}$")
 KEY_RE = re.compile(r"^(?P<key>[a-z_]+):(?: (?P<value>.*))?$")
 FENCE_RE = re.compile(r"^(?P<mark>`{3,}|~{3,})(?P<rest>.*)$")
 

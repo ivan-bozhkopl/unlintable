@@ -800,8 +800,9 @@ class FunctionTests(unittest.TestCase):
                 self.assertEqual(problems, [])
 
     def test_check_file_name_rejects_names_that_break_the_format(self):
+        full_width_digits = "\uff10\uff10\uff11"
         prefixes = ("rule.md", "R001-a.md", "ABCDEF001-a.md", "res001-a.md", "Res001-a.md", "R-S001-a.md")
-        numbers = ("RES01-a.md", "RES0001-a.md", "RES01x-a.md")
+        numbers = ("RES01-a.md", "RES0001-a.md", "RES01x-a.md", f"RES{full_width_digits}-a.md")
         slugs = ("RES001.md", "RES001-.md", "RES001-Ab.md", "RES001-a-B.md", "RES001-a--b.md", "RES001-a_b.md")
         endings = ("RES001-a.mdx", "RES001-a_md")
         for file_name in prefixes + numbers + slugs + endings:
@@ -825,8 +826,9 @@ class FunctionTests(unittest.TestCase):
                 self.assertEqual(problems, [])
 
     def test_check_rule_id_rejects_ids_that_break_the_format(self):
+        full_width_digits = "\uff10\uff10\uff11"
         prefixes = ("R001", "ABCDEF001", "Res001", "R-S001")
-        numbers = ("RES01", "RES0001", "RES01x", "RES001x")
+        numbers = ("RES01", "RES0001", "RES01x", "RES001x", f"RES{full_width_digits}")
         for rule_id in prefixes + numbers:
             with self.subTest(rule_id):
                 # Given
