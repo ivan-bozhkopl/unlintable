@@ -133,6 +133,7 @@ Evals run with `--allow-tools Bash`, which allows every Bash command, so they ca
 - The validator passes on `examples/rules`.
 - `claude plugin validate .` passes.
 - For a `check` change, its evals and the example rule evals pass.
+- For an example rule change, its evals pass.
 - For a `check` change, the smoke test gave the expected finding with no permission denials.
 - You report what you ran and what you saw, including failures and anything skipped.
 
