@@ -6,7 +6,7 @@ allowed-tools:
   - Bash(git diff *)
   - Bash(git merge-base *)
   - Bash(git ls-files *)
-  - Bash(git symbolic-ref *)
+  - Bash(git symbolic-ref --short refs/remotes/origin/HEAD)
   - Bash(git log *)
   - Bash(git rev-parse *)
   - Bash(git status *)
@@ -14,7 +14,12 @@ allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/rules/**)
   - Glob(/${CLAUDE_PLUGIN_ROOT}/rules/**)
   - Grep(/${CLAUDE_PLUGIN_ROOT}/rules/**)
-disallowed-tools: Edit Write NotebookEdit
+disallowed-tools:
+  - Edit
+  - Write
+  - NotebookEdit
+  - Bash(git diff *--output*)
+  - Bash(git log *--output*)
 ---
 
 # unlintable: check
@@ -25,7 +30,7 @@ Three principles shape every step below:
 
 - **Judgment rules only.** The rules are the Markdown files in `${CLAUDE_PLUGIN_ROOT}/rules/`. They cover what a linter can't decide, because the answer depends on what the code is for. Nothing else is a rule.
 - **The review is read-only.** Read code and run read-only git commands. Never edit, create or delete a file in the user's repo; the report is printed in the terminal.
-  Read files (rules and code) with the Read tool and search with Grep and Glob. Use Bash only for the git commands below and the rule validator, one command per call, without `cd`, `$(…)`, pipes or `&&`: those exact commands are pre-approved for this skill, so the user isn't interrupted by permission prompts. Never use Bash for anything else: no `echo`, `printf`, `cat`, inline `python3 -c` or no-op commands.
+  Read files (rules and code) with the Read tool and search with Grep and Glob. Use Bash only for the git commands below and the rule validator, one command per call, without `cd`, `$(…)`, pipes or `&&`: those exact commands are pre-approved for this skill, so the user isn't interrupted by permission prompts. Never use Bash for anything else: no `echo`, `printf`, `cat`, inline `python3 -c` or no-op commands. Don't pass `--output` to git: it writes the result to a file instead of printing it.
 - **Precision beats recall.** A false alarm teaches people to ignore the tool, and a wrong fix costs as much as a false alarm: someone applies it and ships a new defect. Report fewer findings you are sure of rather than more you are not.
 
 ## Step 1: Scope
