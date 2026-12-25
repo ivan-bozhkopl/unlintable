@@ -357,6 +357,64 @@ class RuleFileTests(ValidatorTest):
                 # Then
                 self.assertEqual(messages, [f"id `{rule_id}` does not match the file name"])
 
+    def test_section_heading_may_be_indented_or_use_a_tab(self):
+        for heading in (" ## Why", "   ## Why", "##\tWhy"):
+            with self.subTest(heading):
+                # Given
+                text = build_rule_text().replace("## Why", heading)
+
+                # When
+                messages = self.validate_rule_text(text)
+
+                # Then
+                self.assertEqual(messages, [])
+
+    def test_extra_heading_that_is_indented_or_uses_a_tab_is_reported(self):
+        for heading in (" ## Extra", "   ## Extra", "##\tExtra"):
+            with self.subTest(heading):
+                # Given
+                text = build_rule_text(extra=f"\n{heading}\n\ntext\n")
+
+                # When
+                messages = self.validate_rule_text(text)
+
+                # Then
+                self.assertEqual(
+                    messages,
+                    [
+                        "sections must be exactly Rule, Why, Violation, Not a violation, Examples in this order; "
+                        "found Rule, Why, Violation, Not a violation, Examples, Extra"
+                    ],
+                )
+
+    def test_heading_without_a_name_is_reported(self):
+        # Given
+        text = build_rule_text(extra="\n## \n\ntext\n")
+
+        # When
+        messages = self.validate_rule_text(text)
+
+        # Then
+        self.assertEqual(
+            messages,
+            [
+                "sections must be exactly Rule, Why, Violation, Not a violation, Examples in this order; "
+                "found Rule, Why, Violation, Not a violation, Examples, "
+            ],
+        )
+
+    def test_line_that_only_looks_like_a_section_heading_is_ignored(self):
+        for line in ("    ## Code", "\t## Code", "##NoSpace", "### Deeper", "text ## Middle"):
+            with self.subTest(line):
+                # Given
+                text = build_rule_text(extra=f"\n{line}\n")
+
+                # When
+                messages = self.validate_rule_text(text)
+
+                # Then
+                self.assertEqual(messages, [])
+
 
 class FolderTests(ValidatorTest):
     """The rules folder as a whole: stray entries, duplicate IDs and a missing folder."""
@@ -704,6 +762,28 @@ class CodeBlockTests(ValidatorTest):
 
         # Then
         self.assertEqual(messages, [f"code block opened on line {opening_line} is never closed"])
+
+    def test_marker_indented_like_code_does_not_open_a_block(self):
+        for indent in ("    ", "\t"):
+            with self.subTest(indent):
+                # Given
+                text = build_rule_text(extra=f"\n{indent}```\n" + self.EXTRA_SECTION)
+
+                # When
+                messages = self.validate_rule_text(text)
+
+                # Then
+                self.assertEqual(messages, self.EXTRA_SECTION_MESSAGES)
+
+    def test_marker_indented_like_code_does_not_close_a_block(self):
+        # Given
+        text = build_rule_text(extra="\n```\n    ```\n## Inner\n```\n")
+
+        # When
+        messages = self.validate_rule_text(text)
+
+        # Then
+        self.assertEqual(messages, [])
 
     def test_marker_indented_by_three_spaces_opens_and_closes_a_block(self):
         # Given

@@ -20,7 +20,9 @@ GROUP_RE = re.compile(r"^(?P<prefix>[A-Z]{2,5})-[a-z0-9]+(?:-[a-z0-9]+)*$")
 FILE_RE = re.compile(r"^(?P<id>[A-Z]{2,5}[0-9]{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 ID_RE = re.compile(r"^(?P<prefix>[A-Z]{2,5})[0-9]{3}$")
 KEY_RE = re.compile(r"^(?P<key>[a-z_]+):(?: (?P<value>.*))?$")
-FENCE_RE = re.compile(r"^(?P<mark>`{3,}|~{3,})(?P<rest>.*)$")
+# As in Markdown, up to three spaces may come before a heading or a code fence; more makes the line code.
+HEADING_RE = re.compile(r"^ {0,3}##[ \t]+(?P<name>.*)$")
+FENCE_RE = re.compile(r"^ {0,3}(?P<mark>`{3,}|~{3,})(?P<rest>.*)$")
 
 REQUIRED_FIELDS = ("id", "title", "source", "severity", "applies_when", "status")
 ALLOWED_VALUES = {
@@ -64,20 +66,20 @@ def parse_frontmatter(lines: list[str]) -> tuple[dict[str, str], list[str]]:
 
 
 def find_headings(body: list[str]) -> tuple[list[tuple[int, str]], int | None]:
-    """Return the `## ` headings outside code blocks, and the index where an unclosed block opened."""
+    """Return the `##` headings outside code blocks, and the index where an unclosed block opened."""
     headings: list[tuple[int, str]] = []
     fence, opened = "", None
 
     for index, line in enumerate(body):
-        match = FENCE_RE.match(line.strip())
+        match = FENCE_RE.match(line)
         if fence:
             # Only the same character, at least as many times and nothing after it, closes a block.
             if match and match["mark"].startswith(fence) and not match["rest"].strip():
                 fence, opened = "", None
         elif match and not (match["mark"].startswith("`") and "`" in match["rest"]):
             fence, opened = match["mark"], index
-        elif line.startswith("## "):
-            headings.append((index, line[3:].strip()))
+        elif heading := HEADING_RE.match(line):
+            headings.append((index, heading["name"].strip()))
     return headings, opened
 
 
