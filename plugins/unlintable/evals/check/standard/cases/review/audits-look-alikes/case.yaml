@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: audits-look-alikes
+description: >
+  A clean main branch with two refunds that ORD001 allows: an automatic refund
+  for a lost parcel, and one whose approver is recorded by a helper. Expect an
+  audit with no findings and ORD001 under Checked.
+  Needs --scaffold and --allow-tools Bash.
+tags: [audit, report]
+context:
+  scaffold_script: place-files.sh

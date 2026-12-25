@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: reviews-branch-by-default
+description: >
+  Branch feat/returns adds an ORD001 violation (returns.py:8) and code that
+  breaks the draft ORD003 (cancellations.py:7). main already breaks ORD001 in
+  goodwill.py. The prompt names no rules, so only active rules run, on the
+  change only. Expect one ORD001 finding, ORD002 skipped and ORD005 under
+  Config issues. Needs --scaffold and --allow-tools Bash.
+tags: [change, selection, report]
+context:
+  scaffold_script: place-files.sh

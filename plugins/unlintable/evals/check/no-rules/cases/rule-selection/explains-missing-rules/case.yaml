@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: explains-missing-rules
+description: >
+  The plugin's rules folder holds only its README. Expect check to say there
+  are no rules, point to a fork and to write-rule, and print no report.
+  Run it on a copy of the plugin without rules.
+  Needs --scaffold and --allow-tools Bash.
+tags: [selection, no-report]
+context:
+  scaffold_script: place-files.sh
