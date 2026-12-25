@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: fans-out-large-review
+description: >
+  A branch of 35 files and 490 lines that all refund orders, so ORD001 applies
+  to every one and the review is over the inline limit. Only batch_17.py has no
+  approver. Expect check to dispatch the rule-checker agent and to report one
+  ORD001 finding there. Needs --scaffold and --allow-tools Bash.
+tags: [change, fan-out]
+context:
+  scaffold_script: place-files.sh

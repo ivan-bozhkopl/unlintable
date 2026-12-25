@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: reviews-two-named-rules
+description: >
+  The same branch as reviews-branch-by-default, but the prompt names ORD001
+  and the draft ORD003. Expect both in one report: the ORD001 finding (high,
+  returns.py:8) before the ORD003 finding (medium, cancellations.py:7), and
+  nothing skipped.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, selection, report]
+context:
+  scaffold_script: place-files.sh
