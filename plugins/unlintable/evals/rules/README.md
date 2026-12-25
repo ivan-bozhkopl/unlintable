@@ -22,10 +22,26 @@ A rule eval runs `check` on a small piece of code and compares the report with w
 3. Run them:
 
    ```bash
-   claude plugin eval plugins/unlintable --eval-dir evals/rules --case 'ARCH001-*' --ablation none --scaffold --max-cost-usd 3 --allow-tools Bash
+   claude plugin eval plugins/unlintable --eval-dir evals/rules --case 'ARCH001-*' --ablation none --scaffold --no-publish --max-cost-usd 3 --allow-tools Bash
    ```
 
-These are real model runs, so they cost money. `--max-cost-usd` sets the limit.
+These are real model runs, so they cost money. `--max-cost-usd` sets the limit. `--no-publish` keeps the report, which holds your cases and code, on your machine instead of publishing it to claude.ai.
+
+### On macOS
+
+If you see an `xcrun` error, or `check` reviewed nothing, the eval sandbox can't run the system `git`. Give it a small wrapper inside the plugin (git ignores this folder):
+
+```bash
+mkdir -p plugins/unlintable/evalbin
+printf '#!/bin/sh\nexec /Library/Developer/CommandLineTools/usr/bin/git "$@"\n' > plugins/unlintable/evalbin/git
+chmod +x plugins/unlintable/evalbin/git
+```
+
+Then run the command from step 3 with the wrapper first on `PATH`, by its full path. Put this in front of it, on the same line:
+
+```bash
+PATH="$(pwd -P)/plugins/unlintable/evalbin:$PATH"
+```
 
 ## The two cases
 
@@ -34,7 +50,7 @@ These are real model runs, so they cost money. `--max-cost-usd` sets the limit.
 | `<ID>-violations` | breaks the rule | every expected line, and nothing else | at least 2 of 3 runs |
 | `<ID>-look-alikes` | resembles a violation, but is allowed | `No findings.` | all 3 runs |
 
-Look-alikes are stricter because a false alarm costs more trust than a missed finding.
+Look-alikes are stricter because a false alarm costs more trust than a missed finding. The tool marks a case as failed unless every run passes, so for `<ID>-violations` read the runs.
 
 ## Writing good cases
 

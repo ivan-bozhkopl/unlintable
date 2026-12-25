@@ -52,7 +52,7 @@ Local scratch and tooling folders (such as `docs/` drafts and `*-workspace/` res
 2. Fix the rule (usually a "Not a violation" line), never work around it in the engine. The engine stays rule-agnostic.
 
 ### Change the rule format
-One change must touch all of: `rules/README.md`, `scripts/validate_rules.py`, both skills, the example rules and the `ORD` rules in `evals/check/`. A partial change leaves skills and validator disagreeing.
+One change must touch all of: `rules/README.md`, `scripts/validate_rules.py`, both skills, the example rules and the rule files in `evals/`. A partial change leaves skills and validator disagreeing.
 
 ### Add an example rule
 Only for a convention that needs no background, clearly can't be a linter rule, and applies broadly. It goes in `examples/rules/<PREFIX>-<topic>/` as `draft`, and the validator must pass on it. Add its two evals to `examples/evals/` (`<ID>-violations` and `<ID>-look-alikes`): teams copy them.
@@ -98,11 +98,11 @@ Evals are real, billed model runs. `check` reads rules only from the plugin's `r
    | `check`, no rules | nothing | `evals/check/no-rules/cases` |
    | example rules | `cp -R examples/rules/RES-resilience /tmp/unlintable-eval/p/rules/`, then `rm -rf /tmp/unlintable-eval/p/evals/rules`, then `cp -R examples/evals /tmp/unlintable-eval/p/evals/rules` | `evals/rules` |
 
-3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --ablation none --scaffold --trust-plugin --max-cost-usd <n> --allow-tools Bash`. Add `--case <name>` to run one case.
+3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case.
 
 A run passes when all its graders pass. Every case must pass 3 of 3 runs, except `<ID>-violations`, which needs 2 of 3: a false alarm costs more trust than a missed finding.
 
-- On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), create `/tmp/unlintable-eval/p/evalbin/git`, an executable script that execs `/Library/Developer/CommandLineTools/usr/bin/git "$@"`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`.
+- On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), create `/tmp/unlintable-eval/p/evalbin/git`, an executable script that execs `/Library/Developer/CommandLineTools/usr/bin/git "$@"`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
 - Results are written inside the copy, so the next `rm -rf` deletes them.
 - A model timeout (API stall) is an environment failure. Re-run the case before changing the skill.
 - To run one domain of the `check` evals, point `--eval-dir` at its folder, such as `evals/check/standard/cases/scope`.
@@ -114,7 +114,7 @@ Evals run with `--allow-tools Bash`, which allows every Bash command, so they ca
 1. Make a scratch git repo (`git init`, a commit on `main`, then `git switch -c feat/smoke`) with one uncommitted Python file holding a `requests.get(url)` call with no timeout.
 2. Prepare the plugin copy as in step 1 of "Running evals", and copy `examples/rules/RES-resilience` into its `rules/`.
 3. From the scratch repo, run `claude -p "/unlintable:check against RES001" --plugin-dir /tmp/unlintable-eval/p --output-format json`.
-4. Expect a report in `result` and an empty `permission_denials`.
+4. Expect one RES001 finding on that line in `result`, and an empty `permission_denials`.
 
 ### Writing evals
 
@@ -133,7 +133,7 @@ Evals run with `--allow-tools Bash`, which allows every Bash command, so they ca
 - The validator passes on `examples/rules`.
 - `claude plugin validate .` passes.
 - For a `check` change, its evals and the example rule evals pass.
-- For a `check` change, the smoke test gave a report with no permission denials.
+- For a `check` change, the smoke test gave the expected finding with no permission denials.
 - You report what you ran and what you saw, including failures and anything skipped.
 
 ## Commits
