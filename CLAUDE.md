@@ -26,7 +26,7 @@ Local scratch and tooling folders (such as `docs/` drafts and `*-workspace/` res
 ## Invariants (don't break these)
 
 - **Judgment rules only.** A rule covers what a linter can't decide because the answer depends on what the code is for. Mechanical conventions (line length, naming patterns) are refused.
-- **`check` is read-only.** Its `disallowed-tools` (`Edit Write NotebookEdit`) enforces this for the skill, and the `rule-checker` agent's `tools` (`Read, Grep, Glob`) for its fan-out. Subagents don't inherit a skill's tool limits, so check fans out only to that agent, with the rule's text in the prompt. Never loosen either.
+- **`check` is read-only.** Its `disallowed-tools` blocks the file-editing tools and git's `--output` flag, its `allowed-tools` pre-approves only the commands it needs, and its instructions cover the rest of Bash. This prevents accidental edits; it is not a sandbox. The `rule-checker` agent's `tools` (`Read, Grep, Glob`) keep its fan-out read-only. Subagents don't inherit a skill's tool limits, so check fans out only to that agent, with the rule's text in the prompt. Never loosen any of these.
 - **Precision beats recall.** A false alarm costs trust; a missed finding costs little. When unsure, don't report.
 - **Engine and rules are strictly split.** Skills never hard-code a rule or a team's convention. Behaviour that belongs to one rule goes in that rule file.
 - **Only rule files are rules.** Just the files in the rules folder, in the format of `rules/README.md`, are checked.
