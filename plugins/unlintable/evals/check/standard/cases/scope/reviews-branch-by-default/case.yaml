@@ -5,7 +5,9 @@ description: >
   breaks the draft ORD003 (cancellations.py:7). main already breaks ORD001 in
   goodwill.py, and has moved on since the branch started. The prompt names no
   rules, so only active rules run, on the change only. Expect one
-  ORD001 finding, ORD002 skipped and ORD005 under Config issues.
+  ORD001 finding, ORD002 skipped, ORD005 under Config issues, and no agent,
+  because the change is small. cancel_order never uses its reason parameter: no
+  rule covers that, so the report must not mention it.
   Needs --scaffold and --allow-tools Bash.
 tags: [change, selection, report]
 context:
