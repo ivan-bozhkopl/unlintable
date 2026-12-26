@@ -57,5 +57,6 @@ Look-alikes are stricter because a false alarm costs more trust than a missed fi
 - **Don't reuse the rule's own examples.** `check` reads them during the review, so repeating them tests copying, not judgment.
 - **Don't hint at the answer.** No `# violation` comments and no file called `bad.py`.
 - **Name the rule in the prompt.** Then only that rule runs, even if it is a draft.
-- **Take look-alikes from real false alarms.** Each new "Not a violation" line is worth a test.
+- **Test each distinct decision once, not every bullet.** Bullets that apply the same decision to another library can share one test. An exception that needs its own reasoning gets its own.
+- **Take look-alikes from real false alarms.** They show which exceptions the model gets wrong.
 - **Check the result, not the layout.** Test which rule was reported on which line. The report format is tested with the skill.
