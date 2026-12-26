@@ -11,6 +11,8 @@
 #   helper       main holds base and helper, plus branch feat/shorter-audit with helper-change:
 #                the shared log_refund loses the approver, so repairs.py breaks ORD001
 #   folders      main holds base and folders (one ORD001 violation in support/, one in warehouse/)
+#   long-file    main, plus branch feat/claims with long-file: claims.py has five refunds, and only
+#                refund_large_claim breaks ORD001
 #   broken-git   branch, but every git command fails in the repo
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -42,7 +44,7 @@ git init -q -b main .
 cp -R "$here/base/." .
 case "$state" in
   clean | uncommitted) cp -R "$here/clean/." . ;;
-  main | branch | large | broken-git) cp -R "$here/legacy/." . ;;
+  main | branch | large | long-file | broken-git) cp -R "$here/legacy/." . ;;
   helper | folders) cp -R "$here/$state/." . ;;
   *) echo "unknown state: $state" >&2; exit 2 ;;
 esac
@@ -72,6 +74,11 @@ case "$state" in
     git checkout -q -b feat/shorter-audit
     cp -R "$here/helper-change/." .
     g add -A && g commit -q -m "shorten audit entries"
+    ;;
+  long-file)
+    git checkout -q -b feat/claims
+    cp -R "$here/long-file/." .
+    g add -A && g commit -q -m "add refund claims"
     ;;
 esac
 
