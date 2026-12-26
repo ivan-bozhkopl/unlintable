@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: RES002-violations
+description: >
+  Four retries that repeat failures which can't succeed: a loop that repeats
+  every failed upload, including a 4xx answer (upload.py, lines 10 to 18), a
+  tenacity decorator without a predicate (customers.py, lines 8 to 12), a
+  predicate that names a permanent error (vat.py, lines 12 to 18) and a queue
+  handler that re-queues invalid messages (inbox.py, lines 19 to 24). Expect
+  one finding in each, and nothing else.
+tags: [RES002, violations]
+context:
+  scaffold_script: place-files.sh

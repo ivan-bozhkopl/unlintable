@@ -24,7 +24,7 @@ A call that can block with no upper bound, where nothing on the call, its client
 
 - `requests.get/post/...` or `requests.Session().request(...)` without `timeout=` (requests has no default).
 - `urllib.request.urlopen(...)` without `timeout=`.
-- `redis.Redis(...)` or `redis.asyncio.Redis(...)` without `socket_timeout=`.
+- `redis.Redis(...)` or `redis.asyncio.Redis(...)` without `socket_timeout=`, on redis-py before 8.0 (later versions have a default).
 - A gRPC stub call without `timeout=`.
 - Kafka `producer.flush()` with no argument (waits forever by default).
 - `socket.create_connection(...)` without a timeout and no `settimeout(...)` before use.
@@ -32,7 +32,7 @@ A call that can block with no upper bound, where nothing on the call, its client
 
 ## Not a violation
 
-- A library default that is already bounded: httpx defaults to 5 seconds, `aiohttp.ClientSession` to 300 seconds total.
+- A library default that is already bounded: httpx defaults to 5 seconds, redis-py 8.0 and later to 5 seconds, `aiohttp.ClientSession` to 300 seconds total.
 - A timeout set once on a shared client the call goes through; it doesn't have to be repeated on every request.
 - A bound around the call: `asyncio.timeout(...)`, `asyncio.wait_for(...)`, or a worker framework deadline the code relies on and that is visible in the same module.
 - Test code calling a mock transport, a fake or a local test server.

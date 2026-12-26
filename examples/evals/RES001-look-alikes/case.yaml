@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: RES001-look-alikes
+description: >
+  Calls that are bounded in ways that are easy to miss: httpx's own default
+  (rates.py), a large timeout from settings (exports.py), a deadline around a
+  Redis call (cache.py) and a timeout set once in a shared client
+  (supplier.py) that another module calls through (stock.py). Also two calls
+  that need no timeout: a local gzip process (archive.py), and a test that
+  calls its own local server (tests/test_feed.py, serving feed.py). Expect no
+  findings.
+tags: [RES001, look-alikes]
+context:
+  scaffold_script: place-files.sh
