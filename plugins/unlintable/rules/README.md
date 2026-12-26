@@ -6,7 +6,7 @@ Every rule is one Markdown file. `check` reads every rule here on every review; 
 
 ## What belongs here
 
-Only **judgment** rules: conventions where the answer depends on what the code is for, such as "external calls have a timeout" or "retry only transient failures".
+Only **judgment** rules: conventions where the answer depends on what the code is for, such as "business logic stays out of request handlers", "a behaviour change comes with tests" or "external calls have a timeout".
 
 - Can it be written as a short script with no false alarms (formatting, naming, imports, complexity limits)? It is **mechanical**: use a linter, pre-commit hook or CI job instead.
 - Is it something you *do* rather than something the code *is* (deploying, releasing)? It is a **procedure**: it doesn't belong here.
@@ -63,7 +63,7 @@ All five are required, in this order, and none may be empty. No other `##` headi
 2. `## Why`: the reason, in a sentence or two. `check` shows it, shortened to one line, with every violation it reports, so put the main point first.
 3. `## Violation`: what counts, stated concretely enough that two reviewers would agree.
 4. `## Not a violation`: cases that look like a violation but are allowed. This is the rule's main defence against false alarms: a model checking code tends to flag anything that resembles the rule, and this list says which look-alikes to leave alone. When a false alarm shows up, the fix is usually a new line here.
-5. `## Examples`: at least a bad snippet, the fixed version, and a look-alike from "Not a violation". Add another only when it shows something different, such as a second form of the violation: `check` reads all of them on every review. The fixed version must be complete. When the fix stops the code doing something (a call, a retry, a fallback), show what the code does instead, so nobody fills the gap with a new defect.
+5. `## Examples`: at least a bad snippet, the fixed version, and a look-alike from "Not a violation". Add another only when it shows something different, such as a second form of the violation: `check` reads all of them on every review. The fixed version must be complete. When the fix stops the code doing something, show what the code does instead, so nobody fills the gap with a new defect.
 
 ## Lifecycle
 

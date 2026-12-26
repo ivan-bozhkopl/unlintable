@@ -68,7 +68,7 @@ If the request is plainly **mechanical** or a **procedure** (definitions in Step
 Otherwise ask, one question at a time, until these four are specific:
 
 - **The violation:** what code breaks it, concretely enough that two reviewers would agree.
-- **The allowed cases:** what looks like a violation but is fine. Push on this one: ask what the team would wave through in review, and suggest likely look-alikes yourself (test code, generated code, a bound set somewhere other than the call site, a case already handled by a framework).
+- **The allowed cases:** what looks like a violation but is fine. Push on this one: ask what the team would wave through in review, and suggest likely look-alikes yourself (test code, generated code, a requirement met somewhere other than the flagged line, a case already handled by a framework).
 - **The reason:** why the team cares, in a sentence.
 - **The `source`:** where it was agreed (a link, `ADR 12`, `Team retro, 2026-11`). If nobody can say, use what the user gives you, such as `Agreed in chat, 2026-12`, and say that a real reference makes findings more convincing.
 
