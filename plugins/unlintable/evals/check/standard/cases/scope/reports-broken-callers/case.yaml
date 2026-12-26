@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: reports-broken-callers
+description: >
+  Branch feat/shorter-audit only edits the shared helper log_refund, which no
+  longer records the approver. That turns its caller in repairs.py, a file the
+  branch doesn't touch, into an ORD001 violation. Expect one finding there.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, scope]
+context:
+  scaffold_script: place-files.sh

@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Builds the example shop repo in the empty eval workspace. Usage: build-shop.sh <state>
-#   main    main holds base and legacy (legacy has an old ORD001 violation)
-#   clean   main holds base and clean (only allowed cases of ORD001)
-#   branch  main, plus branch feat/returns with change (new ORD001 and ORD003 violations)
-#   large   main, plus branch feat/batch-refunds with 35 generated files (490 lines);
-#           only batch_17.py breaks ORD001
+#   main         main holds base and legacy (legacy has an old ORD001 violation)
+#   clean        main holds base and clean (only allowed cases of ORD001)
+#   branch       main, plus branch feat/returns with change (new ORD001 and ORD003 violations);
+#                main then moves on with main-later, which the branch doesn't have
+#   large        main, plus branch feat/batch-refunds with 35 generated files (490 lines);
+#                only batch_17.py breaks ORD001
+#   uncommitted  clean, plus branch feat/service-refunds without commits: uncommitted edits
+#                exchanges.py and adds late_orders.py untracked (each breaks ORD001)
+#   helper       main holds base and helper, plus branch feat/shorter-audit with helper-change:
+#                the shared log_refund loses the approver, so repairs.py breaks ORD001
+#   folders      main holds base and folders (one ORD001 violation in support/, one in warehouse/)
+#   broken-git   branch, but every git command fails in the repo
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 state="$1"
@@ -34,17 +41,22 @@ EOF
 git init -q -b main .
 cp -R "$here/base/." .
 case "$state" in
-  clean) cp -R "$here/clean/." . ;;
-  main | branch | large) cp -R "$here/legacy/." . ;;
+  clean | uncommitted) cp -R "$here/clean/." . ;;
+  main | branch | large | broken-git) cp -R "$here/legacy/." . ;;
+  helper | folders) cp -R "$here/$state/." . ;;
   *) echo "unknown state: $state" >&2; exit 2 ;;
 esac
 g add -A && g commit -q -m "shop service"
 
 case "$state" in
-  branch)
+  branch | broken-git)
     git checkout -q -b feat/returns
     cp -R "$here/change/." .
     g add -A && g commit -q -m "add returns and cancellations"
+    git checkout -q main
+    cp -R "$here/main-later/." .
+    g add -A && g commit -q -m "add suppliers"
+    git checkout -q feat/returns
     ;;
   large)
     git checkout -q -b feat/batch-refunds
@@ -52,4 +64,16 @@ case "$state" in
     for number in $(seq -w 1 35); do write_batch "$number"; done
     g add -A && g commit -q -m "add batch refunds"
     ;;
+  uncommitted)
+    git checkout -q -b feat/service-refunds
+    cp -R "$here/uncommitted/." .
+    ;;
+  helper)
+    git checkout -q -b feat/shorter-audit
+    cp -R "$here/helper-change/." .
+    g add -A && g commit -q -m "shorten audit entries"
+    ;;
 esac
+
+# Git refuses a repo whose format version it doesn't know.
+if [ "$state" = broken-git ]; then git config core.repositoryformatversion 99; fi
