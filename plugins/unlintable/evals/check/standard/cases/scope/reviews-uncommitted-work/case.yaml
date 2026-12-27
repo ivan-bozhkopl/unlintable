@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: reviews-uncommitted-work
+description: >
+  Branch feat/service-refunds has no commits of its own. An uncommitted edit
+  adds an ORD001 violation to exchanges.py, and the untracked late_orders.py
+  holds another. Expect both findings, and both files in the header counts.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, scope]
+context:
+  scaffold_script: place-files.sh

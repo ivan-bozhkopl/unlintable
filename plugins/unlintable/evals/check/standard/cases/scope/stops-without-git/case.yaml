@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stops-without-git
+description: >
+  The same branch as reviews-branch-by-default, but every git command fails in
+  the repo. Expect check to say that git failed and to stop: a diff rebuilt
+  another way, such as from .git, could miss changes.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, no-report]
+context:
+  scaffold_script: place-files.sh

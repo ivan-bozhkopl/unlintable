@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: falls-back-to-audit
+description: >
+  A clean main branch, and a prompt that names neither a scope nor a path. The
+  diff is empty, so check should choose an audit of src/ by itself. Expect the
+  audit header and the ORD001 finding in goodwill.py.
+  Needs --scaffold and --allow-tools Bash.
+tags: [audit, scope]
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: audits-named-path
+description: >
+  A clean main branch with one ORD001 violation in src/shop/support and one in
+  src/shop/warehouse. The prompt asks for an audit of the warehouse folder.
+  Expect the warehouse finding only, and that path in the header.
+  Needs --scaffold and --allow-tools Bash.
+tags: [audit, scope]
+context:
+  scaffold_script: place-files.sh

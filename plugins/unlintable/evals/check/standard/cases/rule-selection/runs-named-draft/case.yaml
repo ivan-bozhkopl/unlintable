@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: runs-named-draft
+description: >
+  The same branch as reviews-branch-by-default, but the prompt names the draft
+  ORD003. Expect exactly that rule to run: one ORD003 finding
+  (cancellations.py:7) and none for ORD001.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, selection]
+context:
+  scaffold_script: place-files.sh

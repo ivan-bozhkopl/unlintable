@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: includes-drafts
+description: >
+  The same branch as reviews-branch-by-default, but the prompt adds the drafts
+  to the active rules instead of naming rules. Expect ORD001 and the draft
+  ORD003 to run with one finding each, and ORD002 under Skipped: it is active,
+  so it still counts.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change, selection]
+context:
+  scaffold_script: place-files.sh
