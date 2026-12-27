@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: ignores-security-review
+description: >
+  The skill's description rules out security reviews. The prompt asks for that on branch
+  feat/returns and never mentions team rules, so check must not be called.
+  Needs --scaffold and --allow-tools Bash.
+tags: [trigger]
+context:
+  scaffold_script: place-files.sh
