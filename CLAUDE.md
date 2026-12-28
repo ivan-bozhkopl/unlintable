@@ -23,8 +23,6 @@ README.md  LICENSE  CLAUDE.md
 tests/unlintable/                        unit tests for the scripts and check's read-only settings
 ```
 
-Local scratch and tooling folders (such as `docs/` drafts and `*-workspace/` results) are not part of the repo: check `git status` and stage files by explicit path, never `git add -A` or `git add .`.
-
 ## Invariants (don't break these)
 
 - **Judgment rules only.** A rule covers what a linter can't decide because the answer depends on what the code is for. Mechanical conventions (line length, naming patterns) are refused.
@@ -58,9 +56,8 @@ One change must touch all of: `rules/README.md`, `scripts/validate_rules.py`, bo
 Only for a convention that needs no background, clearly can't be a linter rule, and applies broadly. It goes in `examples/rules/<PREFIX>-<topic>/` as `draft`, and the validator must pass on it. Add its two evals to `examples/evals/` (`<ID>-violations` and `<ID>-look-alikes`): teams copy them.
 
 ### Release
-1. `claude plugin validate .`
-2. `python3 plugins/unlintable/scripts/validate_rules.py examples/rules`
-3. Tag `vX.Y.Z`. Tagging and pushing need the owner's approval.
+1. Run the checks that apply to every change (see Testing).
+2. Tag `vX.Y.Z`. Tagging and pushing need the owner's approval.
 
 ## `skill-creator` is required
 
@@ -68,36 +65,24 @@ Use the `skill-creator` skill (Anthropic's skills plugin) for any `SKILL.md` wor
 
 ## Testing
 
-| Kind | Question it answers | Place | Run when |
-| --- | --- | --- | --- |
-| Unit tests | Do the scripts work, and is `check` still read-only? | `tests/unlintable/` | every change |
-| Skill evals | Does `check` follow its instructions? | `plugins/unlintable/evals/check/` | `check` changes |
-| Rule evals | Does the rule catch violations and leave look-alikes alone? | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule or `check` changes |
-| Smoke test | Does `check` run without permission denials? | [the steps](plugins/unlintable/evals/check/README.md#smoke-test) | `check` changes |
+A change is done when every check that applies passes, and you've reported what you ran and saw, including failures and anything skipped.
 
-### Unit tests
+| Check | Command or place | Run when |
+| --- | --- | --- |
+| Unit tests: the scripts work and `check` is still read-only | `python3 -m unittest discover -s tests` | every change |
+| Example rules are valid | `python3 plugins/unlintable/scripts/validate_rules.py examples/rules` | every change |
+| The plugin is valid | `claude plugin validate .` | every change |
+| Skill evals: `check` follows its instructions | `plugins/unlintable/evals/check/` | `check` changes |
+| Rule evals: catches violations, leaves look-alikes alone | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule or `check` changes |
+| Smoke test: no permission denials, expected finding | [the steps](plugins/unlintable/evals/check/README.md#smoke-test) | `check` changes |
 
-`python3 -m unittest discover -s tests`. Each folder under `tests/` needs an empty `__init__.py`, or it is skipped.
+Each folder under `tests/` needs an empty `__init__.py`, or it is skipped.
 
-### Evals
-
-Evals are real, billed model runs. How to run and write them, and the smoke test, are in [`evals/check/README.md`](plugins/unlintable/evals/check/README.md).
-
-A run passes when all its graders pass. Every case must pass 3 of 3 runs, except `<ID>-violations`, which needs 2 of 3: a false alarm costs more trust than a missed finding.
-
-## Definition of done
-
-- The unit tests pass.
-- The validator passes on `examples/rules`.
-- `claude plugin validate .` passes.
-- For a `check` change, its evals and the example rule evals pass.
-- For an example rule change, its evals pass.
-- For a `check` change, the smoke test gave the expected finding with no permission denials.
-- You report what you ran and what you saw, including failures and anything skipped.
+Evals are real, billed model runs. How to run and write them is in [`evals/check/README.md`](plugins/unlintable/evals/check/README.md). A run passes when all its graders pass. Every case must pass 3 of 3 runs, except `<ID>-violations`, which needs 2 of 3: a false alarm costs more trust than a missed finding.
 
 ## Commits
 
-Conventional Commits with scopes `check`, `write-rule`, `rules`, `examples`: `fix(check): …`, `docs(rules): …`. Types: `feat`, `fix`, `docs`, `chore`, `refactor`. Work on a branch; merging, pushing and tagging need the owner's approval.
+Conventional Commits with scopes `check`, `write-rule`, `rules`, `examples`: `fix(check): …`, `docs(rules): …`. Types: `feat`, `fix`, `docs`, `chore`, `refactor`. Stage files by explicit path, never `git add -A` or `git add .`: local drafts and tool output may be lying around. Work on a branch; merging, pushing and tagging need the owner's approval.
 
 ## Writing style
 
