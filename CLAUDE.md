@@ -35,14 +35,14 @@ tests/unlintable/                        unit tests for the scripts and check's 
 - **IDs are never reused.** Retire a rule (`status: retired`), keep the file.
 - **Upstream `plugins/unlintable/rules/` and `plugins/unlintable/evals/rules/` hold only their `README.md`.** Example rules stay in `examples/rules/` as `draft`, so they never fire for users by accident. Their evals stay in `examples/evals/`.
 - **`plugin.json` has no `version`.** Updates follow commit SHAs; releases are git tags.
-- **Never mention any specific organisation's internal standards or projects** in any committed file. Describe problems in general terms.
+- **Upstream only: never mention any specific organisation's internal standards or projects** in a committed file. Describe problems in general terms. A team's copy may name its own, for example as a rule's `source`.
 
 ## Playbooks
 
 ### Change a skill
-1. Invoke `skill-creator` (see next section).
+1. Invoke `skill-creator`, unless it is only a typo or link fix (see next section).
 2. Keep prescribed shell commands to one plain command per Bash call: no `$(…)`, pipes, `&&`, `cd`, `echo` or `cat`. The frontmatter `allowed-tools` patterns only pre-approve plain commands, so anything else prompts the user.
-3. For `check`, re-run its evals and the example rule evals (see Testing). Add or adjust a case when behaviour changes ([how](plugins/unlintable/evals/check/README.md#writing-evals)).
+3. For a behaviour change to `check`, add or adjust a case ([how](plugins/unlintable/evals/check/README.md#writing-evals)), then run all its evals and the example rule evals. For a wording-only edit, run only the affected group of `check`'s evals and the smoke test. Evals are billed: say what you will run and what it may cost, and ask first.
 4. If the report output changed, update the sample in `README.md`.
 
 ### Fix a false alarm or tune a rule
@@ -61,7 +61,7 @@ Only for a convention that needs no background, clearly can't be a linter rule, 
 
 ## `skill-creator` is required
 
-Use the `skill-creator` skill (Anthropic's skills plugin) for any `SKILL.md` work: drafting, reviewing, tuning descriptions, running evals. If it isn't available, say so and stop rather than editing a skill without it.
+Use the `skill-creator` skill (Anthropic's skills plugin) for any `SKILL.md` work: drafting, reviewing, tuning descriptions, running evals. If it isn't available, say so and stop. The one exception is a typo or link fix, which doesn't need it, though its evals still run.
 
 ## Testing
 
@@ -72,8 +72,8 @@ A change is done when every check that applies passes, and you've reported what 
 | Unit tests: the scripts work and `check` is still read-only | `python3 -m unittest discover -s tests` | every change |
 | Example rules are valid | `python3 plugins/unlintable/scripts/validate_rules.py examples/rules` | every change |
 | The plugin is valid | `claude plugin validate .` | every change |
-| Skill evals: `check` follows its instructions | `plugins/unlintable/evals/check/` | `check` changes |
-| Rule evals: catches violations, leaves look-alikes alone | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule or `check` changes |
+| Skill evals: `check` follows its instructions | `plugins/unlintable/evals/check/` | `check` changes (see Change a skill) |
+| Rule evals: catches violations, leaves look-alikes alone | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule changes, or `check`'s behaviour does |
 | Smoke test: no permission denials, expected finding | [the steps](plugins/unlintable/evals/check/README.md#smoke-test) | `check` changes |
 
 Each folder under `tests/` needs an empty `__init__.py`, or it is skipped.
