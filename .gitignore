@@ -10,3 +10,5 @@ __pycache__/
 
 # claude plugin eval results
 plugins/*/evals/**/results/
+# local git wrapper for evals on macOS
+plugins/unlintable/evalbin/
