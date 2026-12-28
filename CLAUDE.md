@@ -23,19 +23,23 @@ README.md  LICENSE  CLAUDE.md
 tests/unlintable/                        unit tests for the scripts and check's read-only settings
 ```
 
-## Invariants (don't break these)
+## Design decisions
 
-- **Judgment rules only.** A rule covers what a linter can't decide because the answer depends on what the code is for. Mechanical conventions (line length, naming patterns) are refused.
-- **`check` is read-only.** Its `disallowed-tools` blocks the file-editing tools and git's `--output` flag, its `allowed-tools` pre-approves only the commands it needs, and its instructions cover the rest of Bash. This prevents accidental edits; it is not a sandbox. The `rule-checker` agent's `tools` (`Read, Grep, Glob`) keep its fan-out read-only. Subagents don't inherit a skill's tool limits, so check fans out only to that agent, with the rule's text in the prompt. Never loosen any of these; `tests/unlintable/test_check_settings.py` guards the tool lists.
-- **Precision beats recall.** A false alarm costs trust; a missed finding costs little. When unsure, don't report.
-- **Engine and rules are strictly split.** Skills never hard-code a rule or a team's convention. Behaviour that belongs to one rule goes in that rule file.
-- **Only rule files are rules.** Just the files in the rules folder, in the format of `rules/README.md`, are checked.
+The skills and the rule format say how things work. These are choices that are easy to undo by accident while improving them, so changing one needs the owner's approval.
+
+- **`check` only reports and stays read-only.** It has no fix mode. Never loosen its `allowed-tools` or `disallowed-tools`, or the `rule-checker` agent's `tools`; `tests/unlintable/test_check_settings.py` guards those lists. Subagents don't inherit a skill's limits, so `check` fans out only to that agent. This prevents accidental edits but is not a sandbox, so the skill's instructions must still forbid writing through Bash.
+- **Only rule files are rules, and only for judgment.** Nothing a linter could decide, nothing read from a project's own docs, and no rules stored in the reviewed project: a team shares them through its copy of the plugin.
+- **Precision beats recall.** A false alarm costs trust; a missed finding costs little.
+- **Skills never contain a rule.** Behaviour that belongs to one rule goes in that rule file.
 - **It runs only when asked.** No hooks, no automatic triggers on commit or push.
-- **Two fixed contracts:** the report format (the template in `skills/check/SKILL.md`, "Step 6: Report") and the rule format (`rules/README.md`, enforced by `scripts/validate_rules.py`). Change either only through the playbooks below.
-- **IDs are never reused.** Retire a rule (`status: retired`), keep the file.
-- **Upstream `plugins/unlintable/rules/` and `plugins/unlintable/evals/rules/` hold only their `README.md`.** Example rules stay in `examples/rules/` as `draft`, so they never fire for users by accident. Their evals stay in `examples/evals/`.
 - **`plugin.json` has no `version`.** Updates follow commit SHAs; releases are git tags.
-- **Upstream only: never mention any specific organisation's internal standards or projects** in a committed file. Describe problems in general terms. A team's copy may name its own, for example as a rule's `source`.
+
+## Upstream only
+
+These keep the public repo generic. A team's copy doesn't follow them.
+
+- `plugins/unlintable/rules/` and `plugins/unlintable/evals/rules/` hold only their `README.md`. Example rules stay in `examples/rules/` as `draft`, so they never fire for users by accident. Their evals stay in `examples/evals/`.
+- No committed file mentions a specific organisation's internal standards or projects. Describe problems in general terms. A team's copy may name its own, for example as a rule's `source`.
 
 ## Playbooks
 
@@ -47,7 +51,7 @@ tests/unlintable/                        unit tests for the scripts and check's 
 
 ### Fix a false alarm or tune a rule
 1. For a team's rule, use `/unlintable:write-rule`. Edit the rules in `examples/rules/` directly: `write-rule` doesn't change them.
-2. Fix the rule (usually a "Not a violation" line), never work around it in the engine. The engine stays rule-agnostic.
+2. Fix the rule (usually a "Not a violation" line). Never work around it in a skill.
 
 ### Change the rule format
 One change must touch all of: `rules/README.md`, `scripts/validate_rules.py`, both skills, the example rules and the rule files in `evals/`. A partial change leaves skills and validator disagreeing.
@@ -58,15 +62,6 @@ Only for a convention that needs no background, clearly can't be a linter rule, 
 ### Release
 1. Run the checks that apply to every change (see Testing).
 2. Tag `vX.Y.Z`. Tagging and pushing need the owner's approval.
-
-## In a team's copy
-
-A team's copy holds its own rules, so the "upstream" points above don't apply to it. To add a rule:
-
-1. In a clone of the copy, with the plugin installed from that clone, run `/unlintable:write-rule`.
-2. Try it on a real project: `claude --plugin-dir <clone>/plugins/unlintable`, then `/unlintable:check <ID>`.
-3. If the rule matters, [add evals for it](plugins/unlintable/evals/rules/README.md).
-4. Open a pull request. Members get the rule once it is merged and they update the plugin.
 
 ## `skill-creator` is required
 
