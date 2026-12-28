@@ -1,21 +1,18 @@
 # unlintable
 
-**Lint the unlintable: AI checks for the team conventions your linter can't catch.**
+**Lint the unlintable: AI checks for the team rules your linter can't catch.**
 
-Most teams agree on how they want to write code. Far fewer can tell whether a given change follows what they agreed. `unlintable` is a Claude Code plugin that checks: it reviews a branch, or existing code, against the team's own written rules before you open a pull request. It reports like a linter (rule ID, severity, file and line, the reason, one concrete fix), but an AI makes the judgment, so it can handle conventions a linter can't.
+`unlintable` is a Claude Code plugin for teams. You write down the coding standards and conventions (rules) you've agreed on, keep them in one shared place, and every developer can check their code against the same rules before opening a pull request.
 
-## What a report looks like
+It has two commands:
 
-This is the output of the two example rules (`RES001`, `RES002`) on a small test project with a branch that breaks both:
+- **`/unlintable:write-rule`** helps you write a clear rule.
+- **`/unlintable:check`** reviews a branch or existing code against your rules and reports like a linter.
+
+Part of a report:
 
 ```
-unlintable — change: feat/whois-client vs main (3 files, +33/-0)
-
 MEDIUM
-  RES001  src/whois_svc/client.py:8  requests.get(...) can wait forever: no timeout on the call, and requests has no default
-          Why: a dependency that hangs must not hang the service with it. (source: https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
-          Fix: pass timeout=settings.http_timeout_seconds to requests.get(...), the same setting enrich.py already uses.
-
   RES002  src/whois_svc/enrich.py:10  @tenacity.retry has no retry= predicate, so it retries every exception, including 4xx from raise_for_status() and JSON parse errors
           Why: retrying a failure that will fail again the same way adds load and delays the real error. (source: https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
           Fix: add an is_transient(error) predicate that returns True for httpx.TransportError, and for httpx.HTTPStatusError only when the status is >= 500 or is 408/429. Pass it as retry=tenacity.retry_if_exception(is_transient).
@@ -26,145 +23,52 @@ Skipped: —
 
 ## The problem
 
-**Agreeing on a convention doesn't make anyone follow it.** A team can discuss a standard, write it down and approve it, and the next pull request can still ignore it, because nothing between the document and the code checks one against the other.
+Teams agree on rules for their code, but the rules live in a wiki or in people's heads. Whether a change follows them depends on who reviews it and what they remember.
 
-- **Standards live away from the code.** They sit in a wiki, in design docs, in a working agreement or in people's heads. Nobody rereads them before each change, and nothing says which ones apply to it.
-- **Enforcement depends on who reviews.** Authors and reviewers check what they remember, so the same change can pass one review and fail another.
-- **Linters cover only part of it.** They handle formatting, naming and types well. They can't settle questions that depend on what the code is for: is this failure worth retrying, does this logic belong in this layer, does this behaviour change come with tests?
-- **A generic AI review doesn't close the gap.** Unless it is given your rules, it reviews against general good practice. If it raises many false alarms, people learn to ignore it.
+Linters solve this for deterministic rules, such as formatting, naming or types: a script can decide them, the same way every time. Other rules are not deterministic, because the answer depends on what the code is for: is this failure worth retrying? Does this logic belong in this layer?
 
-What's left is the set of conventions that need judgment. They are often the ones a team cares most about, and they are checked from memory.
+`unlintable` checks the rules that aren't deterministic. It doesn't replace your linter: a rule that a script can decide belongs there, where it is cheaper and more reliable.
 
-**Goal:** a developer can check a change against the team's conventions before opening a pull request, so following them is the default rather than something to remember.
+## Where the rules live
 
-**What the team has to bring:** rules it has actually agreed on. A tool can enforce a settled convention, but it can't settle one. Writing a convention as a rule does help, because the rule has to say what counts as a violation, what doesn't, and why.
+The plugin comes with no rules: your team writes its own. Rules are part of the plugin, so the team:
 
-## Three kinds of standards
+1. makes its own copy of this repo;
+2. writes its rules into that copy, in `plugins/unlintable/rules/`;
+3. installs the plugin from that copy, not from this repo.
 
-Not every standard needs AI. Each rule is one of three kinds, and each kind has a different right tool:
-
-| Kind | Test | Right tool | Examples |
-| --- | --- | --- | --- |
-| Mechanical | Can be written as a short script with no false alarms | Linters, pre-commit hooks, project templates, shared CI jobs | commit message format, naming, folder layout, formatting, type checks, complexity limits |
-| Procedure | Something you do, not something the code is | Checklists or step-by-step skills | deploying, releasing a version, creating a project from a template |
-| Judgment | Everything else: the answer depends on what the code is for | AI review: this tool | timeouts on external calls, which failures to retry, architecture layering, a behaviour change comes with tests |
-
-`unlintable` covers **Judgment only**. AI is the wrong tool for mechanical checks: it costs tokens, it can answer differently between runs, and deterministic tools already exist. `write-rule` tells you when a convention belongs in one of the other two boxes.
+Everyone then checks against the same rules, and no rule files go into the projects you check. [Set up for your team](#set-up-for-your-team) has the commands.
 
 ## Quick start
 
-For one developer, trying it on their own machine. You need [Claude Code](https://code.claude.com) and Python 3 (used only to validate rule files).
+Try it on your own machine with two example rules. You need [Claude Code](https://code.claude.com) and Python 3. Each check uses tokens, and large ones cost more.
 
-1. **Clone** this repo. Trying it alone needs no fork; sharing rules with a team is covered in [For teams](#for-teams):
+1. Clone the repo and copy the example rules into the rules folder:
 
    ```bash
    git clone https://github.com/ivan-bozhkopl/unlintable ~/code/unlintable
+   cd ~/code/unlintable
+   cp -R examples/rules/RES-resilience plugins/unlintable/rules/
    ```
 
-2. **Copy the example rules** into the rules folder (the plugin ships with no rules):
-
-   ```bash
-   cd ~/code/unlintable && cp -R examples/rules/RES-resilience plugins/unlintable/rules/
-   ```
-
-3. **Install the plugin** from your clone. In Claude Code:
+2. Install the plugin from your clone. In Claude Code:
 
    ```
    /plugin marketplace add ~/code/unlintable
    /plugin install unlintable@unlintable
    ```
 
-4. **Run a check** in any Python project. The example rules are drafts, and a draft runs only when you name it:
+3. Open a Python project and run the two examples. They are drafts, so you name them:
 
    ```
    /unlintable:check against RES001 and RES002
    ```
 
-5. **Write your first rule.** Open Claude Code in `~/code/unlintable` (the clone: `write-rule` only works there) and run:
+4. To write your own rule, open Claude Code in `~/code/unlintable` and run `/unlintable:write-rule`. Then run `/reload-plugins` to load it.
 
-   ```
-   /unlintable:write-rule
-   ```
+## Set up for your team
 
-   Then run `/reload-plugins` so Claude Code picks up the new file.
-
-Two notes:
-
-- Installing `ivan-bozhkopl/unlintable` directly (without your own copy) gives you a working engine with no rules. `check` will say so and point you back here.
-- The example rules are about Python. In other languages they show up under `Skipped:`.
-
-## Why your own copy
-
-Rules belong to the team. They should be reviewed, versioned and shared like code, and they should not change because someone else updated the engine. So the rules live in your own copy of this repo: you add them by pull request, everyone who installs your copy gets the same ones, and you decide when to take engine updates.
-
-A fork works if your rules can be public. GitHub forks of this repo are always public, so for private rules, push a clone to a private repository instead.
-
-## How it works
-
-Run `/unlintable:check` (optionally naming a scope, paths, rule IDs or groups) and it goes through six steps:
-
-1. **Scope.** *Change* reviews your branch against the default branch, plus uncommitted and untracked files, which is what the pull request would merge. *Audit* reviews existing files as they are. It picks change when there is a diff and audit when there isn't, unless you say which.
-2. **Load.** It validates the rule files and reads them. A broken rule is listed under `Config issues:` instead of being silently skipped.
-3. **Select.** It compares each rule's `applies_when` with the code in scope. Rules that don't apply are listed under `Skipped:` with a reason, so you can see what was not checked. By default only `active` rules run. Name a rule or group (`RES001`, "the RES rules") and exactly those run, drafts included. Say "include draft RES rules" to add drafts to the active ones. Retired rules never run.
-4. **Check.** Each rule is checked on its own, so rules don't blur together. Larger reviews fan out to one read-only subagent per rule, which can only read and search code.
-5. **Verify.** Every candidate finding is re-checked against the real code, and the rule's "Not a violation" list. The fix is checked too, so it doesn't swap one defect for another.
-6. **Report.** Findings are grouped by severity, each with a single concrete fix. `Checked:` and `Skipped:` are always printed, so a clean report shows what it covered.
-
-Two principles run through all of it:
-
-- **Precision over recall.** A false alarm teaches people to ignore the tool, and a wrong fix costs as much as a false alarm. When in doubt about a finding, it is dropped.
-- **Read-only.** `check` never changes your code. It reads files, runs read-only git commands and prints the report in the terminal.
-
-## Writing rules
-
-A rule is one Markdown file in `plugins/unlintable/rules/<group>/`:
-
-```
-plugins/unlintable/rules/
-  RES-resilience/                      group folder: <PREFIX>-<topic>
-    RES001-external-call-timeout.md    rule file: <ID>-<slug>.md
-    RES002-retry-transient-only.md
-```
-
-- The **ID** is the group prefix (2–5 capital letters) plus three digits, such as `RES001`. IDs are never reused.
-- The **frontmatter** has exactly six fields: `id`, `title`, `source` (where the team agreed it), `severity` (`high`, `medium` or `low`), `applies_when` (in plain language) and `status`.
-- The **body** has five sections in order: `Rule`, `Why`, `Violation`, `Not a violation`, `Examples`. "Not a violation" does most of the work: a model flags anything that resembles the rule unless the rule says which look-alikes are fine.
-
-The full format is in [`plugins/unlintable/rules/README.md`](plugins/unlintable/rules/README.md). Check your files with:
-
-```bash
-python3 plugins/unlintable/scripts/validate_rules.py plugins/unlintable/rules
-```
-
-### Trying a rule
-
-A new rule is `active`, so it runs for everyone once its pull request is merged. Before that, we recommend running it on a real service (`/unlintable:check <ID>`) and turning each false alarm into a new line under "Not a violation". A rule that isn't ready for everyone can be a `draft`, which runs only when you name it.
-
-To remove a rule, set `status: retired` and keep the file, so its ID stays taken.
-
-### Testing a rule
-
-A rule can have its own tests, called evals: small pieces of code with the findings you expect. They show whether a rule still catches violations and leaves look-alikes alone after you change it or take an engine update. `examples/evals/` has them for both example rules. To write your own, copy a rule's two cases and follow [`plugins/unlintable/evals/rules/README.md`](plugins/unlintable/evals/rules/README.md).
-
-### Suppressing a finding
-
-Not supported yet: it is planned. Until then, if code that is fine keeps being flagged, add a "Not a violation" line to the rule.
-
-### Let `write-rule` do it
-
-```
-/unlintable:write-rule
-```
-
-Run it inside a clone of this repo or of your own copy. It refuses to write anywhere else, because rules live there and not in the project being reviewed. It interviews you one question at a time (what breaks the rule, what looks like a violation but isn't, why, and where it was agreed), checks for overlap with existing rules, writes the rule, validates it and shows you the file to review. It never commits.
-
-It can also work from a document. Paste a wiki page, a design doc or a style guide and it splits it into candidate conventions, classifies each as judgment, mechanical or procedure, and writes rules only for the judgment ones. For the mechanical ones it tells you which kind of tool fits instead. After a false alarm, run it again with the flagged code and it adds the smallest "Not a violation" line that fixes it.
-
-## For teams
-
-1. **Make your own copy** of this repo, then add and change rules there by pull request.
-
-   If your rules can be public, fork it on GitHub. If they are private, create an empty private repository and push a clone to it:
+1. **Make the copy.** If your rules can be public, fork this repo on GitHub. Forks of a public repo are always public, so for private rules create an empty private repository and push a clone to it:
 
    ```bash
    git clone https://github.com/ivan-bozhkopl/unlintable
@@ -174,17 +78,18 @@ It can also work from a document. Paste a wiki page, a design doc or a style gui
    git push -u origin main
    ```
 
-2. **Each member** adds your copy as a marketplace and installs the plugin:
+2. **Add your rules** in a clone of the copy. Install the plugin from that clone (`/plugin marketplace add <path to the clone>`, then `/plugin install unlintable@unlintable`), run `/unlintable:write-rule`, then commit and push the new rules.
+
+3. **Each developer installs the copy:**
 
    ```
-   /plugin marketplace add <org>/unlintable
+   /plugin marketplace add <your-copy-url>
    /plugin install unlintable@unlintable
    ```
 
-   Then **turn on auto-update** for the marketplace in `/plugin` → Marketplaces. It is off by default for third-party marketplaces, so without it members keep running old rules.
+   Then turn on auto-update in `/plugin` → Marketplaces. It is off by default, and without it people keep running old rules. For a private repository, git must be able to reach it without asking for a password.
 
-   For a private repository, each member's git must reach it without asking for a password, for example with an SSH key loaded in `ssh-agent`. Auto-update can't answer a prompt.
-3. **Pull engine updates** from upstream when you want them. In a clone of a fork, first add the original repo as `upstream`; a private copy made as above already has it:
+4. **Take engine updates when you want them.** In a clone of a fork, first add this repo as `upstream`; a private copy made as above already has it:
 
    ```bash
    git remote add upstream https://github.com/ivan-bozhkopl/unlintable   # fork only
@@ -192,28 +97,59 @@ It can also work from a document. Paste a wiki page, a design doc or a style gui
    git merge upstream/main
    ```
 
-## What it doesn't do, and limitations
+## Using `check`
 
-- **No mechanical checks and no general review.** It checks your written rules and nothing else: no formatting, no bug hunting, no security scan. Keep your linters.
-- **Runs can differ.** An AI makes the judgment, so two runs on the same code can disagree. Verification and the precision-first approach reduce this; they don't remove it.
-- **It uses tokens.** Each applicable rule is a separate check, and large reviews use subagents.
-- **The example rules are Python only.** The engine itself is language-agnostic: your own rules can target any language.
-- **Claude Code only.**
-- **`check` blocks file edits for the rest of the turn it runs in.** That is how it stays read-only. To fix the findings, or to tune a rule, ask in your next message.
+| Command | What it reviews |
+| --- | --- |
+| `/unlintable:check` | Your branch, including uncommitted and new files. With no changes, the existing code |
+| `/unlintable:check audit src/billing` | Existing code in that folder |
+| `/unlintable:check RES001` | Your branch, against that rule only. A group also works: `the RES rules` |
+| `/unlintable:check include all drafts` | Your branch, against active and draft rules |
 
-## Ways to make it stronger
+With no changes and no path, it audits `src/`, or the whole repo if there is no `src/`, so name a folder in a large project.
 
-These are optional extensions a team can build on top of the rules, not a roadmap.
+The end of the report shows what was covered:
 
-- **Make the rules a quality gate in CI.** Run the check on every pull request with Claude Code, so the rules apply to every change, not only to those whose author ran it.
-- **Offer a check before a pull request is opened**, for example as a step in whatever workflow or skill the team uses to open one.
-- **Move mechanical standards into pre-commit, templates and shared CI,** so the rules folder holds only what needs judgment.
-- **Grow rules one standard at a time,** and try each on a real service first, so noisy rules never reach everyone.
-- **Measure the effect:** how often it runs, what share of findings get fixed, and whether review comments about conventions go down.
+- **`Checked:`** the rules that applied to this code.
+- **`Skipped:`** the rules that didn't, and why. If nothing is listed under `Checked:`, "No findings." doesn't mean the code passed.
+- **`Config issues:`** rule files that are broken and were not used.
+
+`check` only reports, and blocks file edits for the rest of that turn. To fix a finding, ask in your next message.
+
+## Writing rules
+
+A rule is one Markdown file: what must hold, why, what breaks it, what looks wrong but is fine, and examples. See [a complete rule](examples/rules/RES-resilience/RES002-retry-transient-only.md) or the [full format](plugins/unlintable/rules/README.md).
+
+Run `write-rule` in a clone of your copy. It interviews you and writes the file, or points you to a linter when a script could check the rule. It can also start from a document, such as a wiki page, and pick out the rules that fit. It never commits.
+
+- **Try a rule before sharing it.** Start Claude Code in a real project with `claude --plugin-dir <your clone>/plugins/unlintable`, then run `/unlintable:check <ID>`.
+- **Fix false alarms in the rule.** Run `write-rule` with the flagged code, and it adds the exception.
+- **Control when a rule runs.** `active` rules run by default, `draft` rules run only when you ask for them, and `retired` rules never run.
+- **Test important rules.** [Rule evals](plugins/unlintable/evals/rules/README.md) show whether a rule still works after a change.
+
+## Ways to make unlintable stronger
+
+- **Review rules before the team gets them.** Add rules through pull requests (merge requests), so the team can discuss and approve each one before everyone is checked against it.
+
+## Working alone
+
+`unlintable` is designed for teams, but there are two ways to use it on your own:
+
+- **Keep your own copy,** as in the Quick start. This works well if you want the same rules in several projects.
+- **Ask your AI agent to adapt it to your project.** The plugin packaging is there to share rules, so one project doesn't need it. Point your agent at this repo and ask it to add the rule format and a simple check to your project.
+
+## Limitations
+
+- **It checks only your written rules.** It is not a general review: no bug hunting and no security scan. Keep your linters.
+- **It runs only when someone runs it.** There is no ready-made CI check yet.
+- **Results can vary.** An AI makes the judgment, so two runs can disagree. When unsure, `check` is told to leave a finding out.
+- **You can't suppress a single finding.** Add an exception to the rule instead.
+- **The example rules are for Python.** Your own rules can cover any language.
+- **It works only in Claude Code.**
 
 ## Contributing
 
-See [`CLAUDE.md`](CLAUDE.md) for how the repository is laid out and how to work on it.
+See [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 

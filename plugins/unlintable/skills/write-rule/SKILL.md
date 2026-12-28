@@ -31,7 +31,7 @@ Rules live in `plugins/unlintable/rules/` of a **clone of the plugin repo**: the
 If either check fails, **stop without writing anything**, and explain:
 
 - Rules aren't kept in the project being reviewed; they live in the team's own copy of the plugin repo, so every developer who installs it gets the same rules.
-- To set one up: if the team has no copy yet, make one as "For teams" in the README describes: a fork if the rules may be public, otherwise a private repository, because GitHub forks of a public repository are always public. Clone the copy, open Claude Code in the clone, and install it from there with `/plugin marketplace add <path to the clone>` and `/plugin install unlintable@unlintable`; teammates add the copy's URL instead.
+- To set one up: if the team has no copy yet, make one as "Set up for your team" in the README describes: a fork if the rules may be public, otherwise a private repository, because GitHub forks of a public repository are always public. Clone the copy, open Claude Code in the clone, and install it from there with `/plugin marketplace add <path to the clone>` and `/plugin install unlintable@unlintable`; teammates add the copy's URL instead.
 - Then rerun `/unlintable:write-rule` in the clone, with the same request.
 
 Never write under `${CLAUDE_PLUGIN_ROOT}`. That is the installed copy of the plugin, and the next update replaces it, rules and all.

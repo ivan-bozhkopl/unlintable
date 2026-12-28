@@ -1,6 +1,6 @@
 # Rules
 
-This folder holds your team's rules. It is empty in the original repository. To add your own, make your own copy of the repository (a fork, or a private repository if the rules must not be public), put your rules here, and have your team install the plugin from your copy instead of the original: the rules are part of the plugin, so everyone who installs your copy gets them (see "For teams" in the main README).
+This folder holds your team's rules. It is empty in the original repository. To add your own, make your own copy of the repository (a fork, or a private repository if the rules must not be public), put your rules here, and have your team install the plugin from your copy instead of the original: the rules are part of the plugin, so everyone who installs your copy gets them (see "Set up for your team" in the main README).
 
 Every rule is one Markdown file. `check` reads every rule here on every review; `write-rule` writes them in this format; `scripts/validate_rules.py` checks it.
 
