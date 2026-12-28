@@ -23,7 +23,7 @@ Evals are real, billed model runs. `check` reads rules only from the plugin's `r
 
 3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case.
 
-- On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), create `/tmp/unlintable-eval/p/evalbin/git`, an executable script that execs `/Library/Developer/CommandLineTools/usr/bin/git "$@"`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
+- On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), make the wrapper from [Rule evals](../rules/README.md#on-macos) inside the copy instead, as `/tmp/unlintable-eval/p/evalbin/git`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
 - Results are written inside the copy, so the next `rm -rf` deletes them.
 - A model timeout (API stall) is an environment failure. Re-run the case before changing the skill.
 - To run one domain of the `check` evals, point `--eval-dir` at its folder, such as `evals/check/standard/cases/scope`.
