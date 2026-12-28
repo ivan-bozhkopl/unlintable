@@ -59,7 +59,7 @@ Work in one of two scopes. The user can ask for either by name (`change` or `aud
    - **Adding:** when the user says "include …" ("include draft RES rules", "include all drafts"), check every active rule plus those drafts.
    - **Retired rules are never used**, even when named. If one is named, say it is retired.
 
-**With no rules to check, print no report.** Say what was found: no rule files at all; only drafts (list their IDs, and say they run when named, e.g. `/unlintable:check RES001`); or no valid rules, because every rule file failed validation (list each invalid file with its problems, as the `Config issues:` lines would show them). Explain that rules are added in a fork of the plugin repo, and point to the README quick start and to `/unlintable:write-rule`, which drafts a rule in the right format. Then stop.
+**With no rules to check, print no report.** Say what was found: no rule files at all; only drafts (list their IDs, and say they run when named, e.g. `/unlintable:check RES001`); or no valid rules, because every rule file failed validation (list each invalid file with its problems, as the `Config issues:` lines would show them). Explain that rules are added in your own copy of the plugin repo, and point to the README quick start and to `/unlintable:write-rule`, which drafts a rule in the right format. Then stop.
 
 ## Step 3: Select
 

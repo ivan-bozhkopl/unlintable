@@ -23,15 +23,15 @@ How to work:
 
 ## Step 1: Check where you are
 
-Rules live in `plugins/unlintable/rules/` of a **clone of the plugin repo**: the team forks the `unlintable` repo, adds rules there, and installs the fork. Before anything else, confirm the current repo is such a clone:
+Rules live in `plugins/unlintable/rules/` of a **clone of the plugin repo**: the team keeps its own copy of the `unlintable` repo (a fork or a private repository), adds rules there, and installs that copy. Before anything else, confirm the current repo is such a clone:
 
 1. `git rev-parse --show-toplevel` prints the repo root, `<root>`. Paths below are written relative to it, but always use them as absolute paths built from `<root>` (`<root>/plugins/unlintable/rules/README.md`) in Read, Write, Edit, Glob and Bash calls. The session may have started in a subfolder of the clone, and `cd` is not available, so a relative path could point at the wrong place.
 2. Read `<root>/.claude-plugin/marketplace.json`. It must exist and list a plugin whose `name` is `unlintable`.
 
 If either check fails, **stop without writing anything**, and explain:
 
-- Rules aren't kept in the project being reviewed; they live in the team's fork of the plugin repo, so every developer who installs the fork gets the same rules.
-- To set one up: fork the `unlintable` repository on GitHub (or your git host), clone the fork, and open Claude Code in the clone. Install it from there with `/plugin marketplace add <path to the clone>` and `/plugin install unlintable@unlintable`; teammates add the fork's URL instead.
+- Rules aren't kept in the project being reviewed; they live in the team's own copy of the plugin repo, so every developer who installs it gets the same rules.
+- To set one up: if the team has no copy yet, make one as "For teams" in the README describes: a fork if the rules may be public, otherwise a private repository, because GitHub forks of a public repository are always public. Clone the copy, open Claude Code in the clone, and install it from there with `/plugin marketplace add <path to the clone>` and `/plugin install unlintable@unlintable`; teammates add the copy's URL instead.
 - Then rerun `/unlintable:write-rule` in the clone, with the same request.
 
 Never write under `${CLAUDE_PLUGIN_ROOT}`. That is the installed copy of the plugin, and the next update replaces it, rules and all.
@@ -110,7 +110,7 @@ Then show the file: paste its full content in your reply, in a fenced `markdown`
 Tell the user what to do next:
 
 1. **Try it on a real service before merging.** This is a recommendation, not a requirement: a reviewer can judge the text, but only a run shows what the rule flags. Run `/reload-plugins` if the plugin is installed from this clone; otherwise start Claude Code in that service with `claude --plugin-dir <root>/plugins/unlintable`. Then run `/unlintable:check <ID>`. Each false alarm becomes a new "Not a violation" line (`/unlintable:write-rule` again).
-2. **Commit the file and open a pull request** (you don't commit). In a team fork, members get the rule once it is merged and they update the plugin.
+2. **Commit the file and open a pull request** (you don't commit). In a team's copy, members get the rule once it is merged and they update the plugin.
 
 ## Step 5: Edit a rule
 

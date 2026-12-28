@@ -1,6 +1,6 @@
 # Rules
 
-This folder holds your team's rules. It is empty in the original repository. To add your own, fork the repository, put your rules here, and have your team install the plugin from your fork instead of the original: the rules are part of the plugin, so everyone who installs your fork gets them (see "For teams" in the main README).
+This folder holds your team's rules. It is empty in the original repository. To add your own, make your own copy of the repository (a fork, or a private repository if the rules must not be public), put your rules here, and have your team install the plugin from your copy instead of the original: the rules are part of the plugin, so everyone who installs your copy gets them (see "For teams" in the main README).
 
 Every rule is one Markdown file. `check` reads every rule here on every review; `write-rule` writes them in this format; `scripts/validate_rules.py` checks it.
 
@@ -67,7 +67,7 @@ All five are required, in this order, and none may be empty. No other `##` headi
 
 ## Lifecycle
 
-A new rule is `active`: the pull request that adds it is its review, and once merged it runs for everyone who installs the fork.
+A new rule is `active`: the pull request that adds it is its review, and once merged it runs for everyone who installs your copy.
 
 **Recommended before merging:** run it on a real service with `/unlintable:check <ID>`. A reviewer can judge the text, but only a run shows what the rule flags. Turn each false alarm into a new line under "Not a violation": that section decides whether people trust the rule.
 
