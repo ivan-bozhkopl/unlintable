@@ -1,8 +1,8 @@
 schema_version: "1.1"
-name: fans-out-large-review
+name: fans-out-huge-review
 description: >
-  A branch of 35 files and 490 lines that all refund orders, so ORD001 applies
-  to every one and the review is over the inline limit. Only batch_17.py has no
+  A branch of 320 files and 4480 lines that all refund orders, so ORD001 applies
+  to every one and the review is over the inline limit. Only batch_017.py has no
   approver. Expect check to dispatch the rule-checker agent with the rule's full
   text, because the agent can't read the rules folder, and to report one ORD001
   finding there. Needs --scaffold and --allow-tools Bash.

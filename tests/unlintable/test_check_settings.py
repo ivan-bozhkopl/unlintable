@@ -14,7 +14,7 @@ PRE_APPROVED = {
     "Bash(git log *)",
     "Bash(git rev-parse *)",
     "Bash(git status *)",
-    'Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_rules.py" *)',
+    'Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/review_input.py" *)',
     "Read(/${CLAUDE_PLUGIN_ROOT}/rules/**)",
     "Glob(/${CLAUDE_PLUGIN_ROOT}/rules/**)",
     "Grep(/${CLAUDE_PLUGIN_ROOT}/rules/**)",

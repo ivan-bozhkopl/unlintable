@@ -6,6 +6,7 @@
 #                main then moves on with main-later, which the branch doesn't have
 #   large        main, plus branch feat/batch-refunds with 35 generated files (490 lines);
 #                only batch_17.py breaks ORD001
+#   huge         the same with 320 files (4480 lines); only batch_017.py breaks ORD001
 #   uncommitted  clean, plus branch feat/service-refunds without commits: uncommitted edits
 #                exchanges.py and adds late_orders.py untracked (each breaks ORD001)
 #   helper       main holds base and helper, plus branch feat/shorter-audit with helper-change:
@@ -21,7 +22,7 @@ g() { git -c user.name=eval -c user.email=eval@example.com -c commit.gpgsign=fal
 
 write_batch() {
   local number="$1" approver=", approved_by=agent"
-  if [ "$number" = 17 ]; then approver=""; fi
+  if [ "$((10#$number))" = 17 ]; then approver=""; fi
   cat > "src/shop/batches/batch_$number.py" <<EOF
 """Refunds for returns batch $number."""
 from shop.orders import Order
@@ -44,7 +45,7 @@ git init -q -b main .
 cp -R "$here/base/." .
 case "$state" in
   clean | uncommitted) cp -R "$here/clean/." . ;;
-  main | branch | large | long-file | broken-git) cp -R "$here/legacy/." . ;;
+  main | branch | large | huge | long-file | broken-git) cp -R "$here/legacy/." . ;;
   helper | folders) cp -R "$here/$state/." . ;;
   *) echo "unknown state: $state" >&2; exit 2 ;;
 esac
@@ -60,10 +61,12 @@ case "$state" in
     g add -A && g commit -q -m "add suppliers"
     git checkout -q feat/returns
     ;;
-  large)
+  large | huge)
     git checkout -q -b feat/batch-refunds
     mkdir -p src/shop/batches
-    for number in $(seq -w 1 35); do write_batch "$number"; done
+    last=35
+    if [ "$state" = huge ]; then last=320; fi
+    for number in $(seq -w 1 "$last"); do write_batch "$number"; done
     g add -A && g commit -q -m "add batch refunds"
     ;;
   uncommitted)

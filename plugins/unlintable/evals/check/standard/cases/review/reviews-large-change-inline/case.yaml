@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: reviews-large-change-inline
+description: >
+  A branch of 35 files and 490 lines that all refund orders, so ORD001 applies
+  to every one. Only batch_17.py has no approver. Expect check to find it without
+  an agent: at this size an agent finds the same and costs several times more.
+  Needs --scaffold and --allow-tools Bash.
+tags: [change]
+context:
+  scaffold_script: place-files.sh

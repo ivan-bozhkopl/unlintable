@@ -15,6 +15,7 @@ plugins/unlintable/
   agents/rule-checker.md                 read-only agent that check fans out to
   rules/README.md                        the rule format (only file upstream)
   scripts/validate_rules.py              checks rule files against the format
+  scripts/review_input.py                prints the rules and the change for check (read-only)
   evals/README.md                        how to run evals and what passes
   evals/check/                           skill evals for check, with invented rules
   evals/rules/README.md                  how teams test their rules (only file upstream)

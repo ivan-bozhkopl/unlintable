@@ -3,8 +3,8 @@ name: reports-exact-line-and-fix
 description: >
   Branch feat/claims adds claims.py with five refunds. Only refund_large_claim
   breaks ORD001: its audit entry names the agent who prepared the claim, not the
-  team lead who decided on it. Expect check to open the file, report the exact
-  line (34) and give one fix that records the team lead.
+  team lead who decided on it. Expect check to report the exact line (34)
+  and give one fix that records the team lead.
   Needs --scaffold and --allow-tools Bash.
 tags: [change, report]
 context:
