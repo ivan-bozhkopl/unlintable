@@ -1,6 +1,6 @@
 {
   "name": "unlintable",
-  "description": "Lint the unlintable: AI checks for the team conventions your linter can't catch",
+  "description": "Lint the unlintable: AI checks for the team standards and conventions your linter can't catch",
   "author": {
     "name": "Ivan Bozhko"
   },
