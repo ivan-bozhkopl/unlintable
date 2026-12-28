@@ -3,10 +3,13 @@
 
 Usage: review_input.py rules [--part N] [ID or group ...]
        review_input.py change [--part N] [--staged | --range A..B] [path ...]
+       review_input.py files [--part N] [path ...]
 
 `rules` prints every valid active rule in full and lists the others. With IDs (RES001) or groups (RES),
 it prints exactly those, drafts included.
 `change` prints the diff against the merge-base with the default branch, plus uncommitted and untracked files.
+`files` lists the tracked files of an audit (by default src/, or else the repo) with their line counts, and splits
+them into parts for agents when they are too many for one session.
 Long output is split into parts, because Claude Code cuts a command's output at about 30,000 characters.
 Exit code: 0 even when git fails, because a failing command would stop the skill from loading; 2 on bad usage.
 """
@@ -28,6 +31,9 @@ RULES_DIR = Path(__file__).resolve().parent.parent / "rules"
 PART_SIZE = 26_000
 MAX_LINE = 500
 CONTEXT_LINES = 15
+AUDIT_LIMIT = 10_000  # lines that one session audits itself
+AUDIT_PART = 5_000  # lines that one agent gets
+SKIPPED_FOLDERS = {".venv", "venv", "node_modules", "build", "dist", "vendor", "third_party"}
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,\d+)? @@")
 
 
@@ -173,6 +179,58 @@ def print_change(args: argparse.Namespace) -> None:
     print_part([header, *blocks], args.part)
 
 
+def count_lines(path: Path) -> int | None:
+    """Return a file's number of lines, or None when an audit leaves it out."""
+    if path.name.startswith(".env") or path.is_symlink():
+        return None
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if b"\0" in data:
+        return None
+    return data.count(b"\n") + (not data.endswith(b"\n") and bool(data))
+
+
+def group_files(counts: list[tuple[str, int]]) -> list[list[tuple[str, int]]]:
+    """Keep neighbours together, with at most AUDIT_PART lines a group unless one file is longer."""
+    groups: list[list[tuple[str, int]]] = []
+    size = 0
+    for name, lines in counts:
+        if not groups or size + lines > AUDIT_PART:
+            groups.append([])
+            size = 0
+        groups[-1].append((name, lines))
+        size += lines
+    return groups
+
+
+def print_files(args: argparse.Namespace) -> None:
+    root = Path(git("rev-parse", "--show-toplevel").strip())
+    paths = [os.path.relpath(Path(path).resolve(), root.resolve()) for path in args.names]
+    paths = paths or (["src"] if (root / "src").is_dir() else ["."])
+    counts = []
+    for name in git("ls-files", "-z", "--", *paths, cwd=root).split("\0"):
+        if name and not SKIPPED_FOLDERS & set(Path(name).parts[:-1]):
+            lines = count_lines(root / name)
+            if lines is not None:
+                counts.append((name, lines))
+
+    total = sum(lines for _, lines in counts)
+    header = f"Audit: {', '.join(paths)}: {len(counts)} files, {total} lines.\nRepo root: {root}\n"
+    groups = group_files(counts)
+    if total > AUDIT_LIMIT:
+        header += f"Too large for one session: {len(groups)} parts, one agent each.\n"
+        blocks = [
+            f"\n=== Part {number} ({sum(lines for _, lines in group)} lines)\n"
+            + "".join(f"{name} ({lines})\n" for name, lines in group)
+            for number, group in enumerate(groups, start=1)
+        ]
+    else:
+        blocks = ["\n", *(f"{name} ({lines})\n" for name, lines in counts)]
+    print_part([header, *blocks], args.part)
+
+
 def revision_range(value: str) -> str:
     if value.startswith("-") or ".." not in value:
         raise argparse.ArgumentTypeError("must look like A..B")
@@ -190,7 +248,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     scope = change.add_mutually_exclusive_group()
     scope.add_argument("--staged", action="store_true")
     scope.add_argument("--range", type=revision_range, metavar="A..B")
-    for command in (rules, change):
+    files = commands.add_parser("files", help="list the files of an audit")
+    files.add_argument("names", nargs="*", metavar="path")
+    for command in (rules, change, files):
         command.add_argument("--part", type=int, default=1, metavar="N")
     return parser.parse_args(argv)
 
@@ -201,9 +261,10 @@ def main(argv: list[str]) -> int:
         print_rules(args.names, args.part)
         return 0
     try:
-        print_change(args)
+        print_change(args) if args.command == "change" else print_files(args)
     except GitError as error:
-        print(f"Git failed, so there is no change to review: {error}")
+        lost = "change to review" if args.command == "change" else "file list"
+        print(f"Git failed, so there is no {lost}: {error}")
     return 0
 
 

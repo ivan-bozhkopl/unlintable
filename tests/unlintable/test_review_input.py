@@ -287,3 +287,61 @@ class ChangeTests(ReviewInputCase):
 
         # Then
         self.assertEqual({path: path.stat().st_mtime_ns for path in self.root.rglob("*")}, before)
+
+
+class FilesTests(ReviewInputCase):
+    def test_lists_tracked_source_files_with_their_lines(self):
+        # Given
+        self.start_branch()
+        self.write("repo/src/a.py", "a = 1\nb = 2\n")
+        self.write("repo/src/vendor/lib.py", "c = 3\n")
+        self.commit("add")
+        self.write("repo/src/untracked.py", "d = 4\n")
+
+        # When
+        output = self.run_script("files")
+
+        # Then
+        self.assertIn("Audit: src: 1 files, 2 lines.", output)
+        self.assertIn("src/a.py (2)", output)
+        self.assertNotIn("lib.py", output)
+        self.assertNotIn("untracked.py", output)
+        self.assertNotIn("Part 1", output)
+
+    def test_splits_a_large_audit_into_parts_of_whole_files(self):
+        # Given: more lines than one session audits
+        self.start_branch()
+        for number in range(6):
+            self.write(f"repo/src/m{number}.py", "x = 1\n" * 2_000)
+        self.commit("add")
+
+        # When
+        output = self.run_script("files", "src")
+
+        # Then
+        self.assertIn("Too large for one session: 3 parts, one agent each.", output)
+        self.assertEqual(output.count("(4000 lines)"), 3)
+        for number in range(6):
+            self.assertEqual(output.count(f"src/m{number}.py"), 1)
+
+    def test_gives_a_file_longer_than_a_part_its_own_part(self):
+        # Given
+        self.start_branch()
+        self.write("repo/src/a.py", "x = 1\n")
+        self.write("repo/src/b.py", "x = 1\n" * 12_000)
+        self.commit("add")
+
+        # When
+        output = self.run_script("files")
+
+        # Then
+        self.assertIn("2 parts", output)
+        self.assertIn("(12000 lines)\nsrc/b.py (12000)", output)
+
+    def test_git_failure_is_reported_without_failing(self):
+        # When: the folder is not a git repo
+        output = self.run_script("files")
+
+        # Then
+        self.assertIn("Git failed, so there is no file list:", output)
+
