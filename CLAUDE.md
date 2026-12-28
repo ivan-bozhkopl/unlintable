@@ -44,7 +44,7 @@ Local scratch and tooling folders (such as `docs/` drafts and `*-workspace/` res
 ### Change a skill
 1. Invoke `skill-creator` (see next section).
 2. Keep prescribed shell commands to one plain command per Bash call: no `$(…)`, pipes, `&&`, `cd`, `echo` or `cat`. The frontmatter `allowed-tools` patterns only pre-approve plain commands, so anything else prompts the user.
-3. For `check`, re-run its evals and the example rule evals (see Testing). Add or adjust a case when behaviour changes.
+3. For `check`, re-run its evals and the example rule evals (see Testing). Add or adjust a case when behaviour changes ([how](plugins/unlintable/evals/check/README.md#writing-evals)).
 4. If the report output changed, update the sample in `README.md`.
 
 ### Fix a false alarm or tune a rule
@@ -73,59 +73,17 @@ Use the `skill-creator` skill (Anthropic's skills plugin) for any `SKILL.md` wor
 | Unit tests | Do the scripts work, and is `check` still read-only? | `tests/unlintable/` | every change |
 | Skill evals | Does `check` follow its instructions? | `plugins/unlintable/evals/check/` | `check` changes |
 | Rule evals | Does the rule catch violations and leave look-alikes alone? | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule or `check` changes |
-| Smoke test | Does `check` run without permission denials? | the steps below | `check` changes |
+| Smoke test | Does `check` run without permission denials? | [the steps](plugins/unlintable/evals/check/README.md#smoke-test) | `check` changes |
 
 ### Unit tests
 
 `python3 -m unittest discover -s tests`. Each folder under `tests/` needs an empty `__init__.py`, or it is skipped.
 
-### Running evals
+### Evals
 
-Evals are real, billed model runs. `check` reads rules only from the plugin's `rules/` folder, so run its evals on a copy of the plugin that holds exactly the rules a suite needs. Run one plain command per call:
-
-1. Copy the plugin without its rules:
-   - `rm -rf /tmp/unlintable-eval`
-   - `mkdir -p /tmp/unlintable-eval`
-   - `cp -R plugins/unlintable /tmp/unlintable-eval/p`
-   - `rm -rf /tmp/unlintable-eval/p/rules`
-   - `mkdir /tmp/unlintable-eval/p/rules`
-   - `cp plugins/unlintable/rules/README.md /tmp/unlintable-eval/p/rules/`
-2. Add the rules the suite needs:
-
-   | Suite | Copy | `--eval-dir` |
-   | --- | --- | --- |
-   | `check` | `cp -R plugins/unlintable/evals/check/standard/rules/ORD-orders /tmp/unlintable-eval/p/rules/` | `evals/check/standard/cases` |
-   | `check`, no rules | nothing | `evals/check/no-rules/cases` |
-   | example rules | `cp -R examples/rules/RES-resilience /tmp/unlintable-eval/p/rules/`, then `rm -rf /tmp/unlintable-eval/p/evals/rules`, then `cp -R examples/evals /tmp/unlintable-eval/p/evals/rules` | `evals/rules` |
-
-3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case.
+Evals are real, billed model runs. How to run and write them, and the smoke test, are in [`evals/check/README.md`](plugins/unlintable/evals/check/README.md).
 
 A run passes when all its graders pass. Every case must pass 3 of 3 runs, except `<ID>-violations`, which needs 2 of 3: a false alarm costs more trust than a missed finding.
-
-- On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), create `/tmp/unlintable-eval/p/evalbin/git`, an executable script that execs `/Library/Developer/CommandLineTools/usr/bin/git "$@"`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
-- Results are written inside the copy, so the next `rm -rf` deletes them.
-- A model timeout (API stall) is an environment failure. Re-run the case before changing the skill.
-- To run one domain of the `check` evals, point `--eval-dir` at its folder, such as `evals/check/standard/cases/scope`.
-
-### Smoke test
-
-Evals run with `--allow-tools Bash`, which allows every Bash command, so they can't see a command missing from `check`'s own `allowed-tools`. A normal session can:
-
-1. Make a scratch git repo (`git init`, a commit on `main`, then `git switch -c feat/smoke`) with one uncommitted Python file holding a `requests.get(url)` call with no timeout.
-2. Prepare the plugin copy as in step 1 of "Running evals", and copy `examples/rules/RES-resilience` into its `rules/`.
-3. From the scratch repo, run `claude -p "/unlintable:check against RES001" --plugin-dir /tmp/unlintable-eval/p --output-format json`.
-4. Expect one RES001 finding on that line in `result`, and an empty `permission_denials`.
-
-### Writing evals
-
-- `check` evals use the invented `ORD` rules, never a well-known practice: the model could flag that without reading the rule. `ORD005` is broken on purpose.
-- `evals/check/` is grouped by setup, because the rules folder differs, then by domain: `scope` (which code is reviewed), `rule-selection` (which rules run), `review` (how findings are made and checked), `report` (how they are shown) and `trigger` (requests the skill must stay out of).
-- One situation per case, one requirement per grader. Add a case when a requirement needs a different repo or prompt; otherwise add a grader to an existing case, because an identical run costs money and shows nothing new.
-- Cases in `evals/check/` share the shop in `standard/fixtures/`. Graders refer to its line numbers, so don't reformat it.
-- Rule evals follow `plugins/unlintable/evals/rules/README.md`.
-- Graders check effects (tool success messages, files, validator output), not only the reply text.
-- A positive grader must not be satisfiable by echoing the prompt.
-- Eval results written inside the repo are git-ignored.
 
 ## Definition of done
 
