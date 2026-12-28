@@ -46,7 +46,7 @@ tests/unlintable/                        unit tests for the scripts and check's 
 4. If the report output changed, update the sample in `README.md`.
 
 ### Fix a false alarm or tune a rule
-1. Use `/unlintable:write-rule`.
+1. For a team's rule, use `/unlintable:write-rule`. Edit the rules in `examples/rules/` directly: `write-rule` doesn't change them.
 2. Fix the rule (usually a "Not a violation" line), never work around it in the engine. The engine stays rule-agnostic.
 
 ### Change the rule format
@@ -59,6 +59,15 @@ Only for a convention that needs no background, clearly can't be a linter rule, 
 1. Run the checks that apply to every change (see Testing).
 2. Tag `vX.Y.Z`. Tagging and pushing need the owner's approval.
 
+## In a team's copy
+
+A team's copy holds its own rules, so the "upstream" points above don't apply to it. To add a rule:
+
+1. In a clone of the copy, with the plugin installed from that clone, run `/unlintable:write-rule`.
+2. Try it on a real project: `claude --plugin-dir <clone>/plugins/unlintable`, then `/unlintable:check <ID>`.
+3. If the rule matters, [add evals for it](plugins/unlintable/evals/rules/README.md).
+4. Open a pull request. Members get the rule once it is merged and they update the plugin.
+
 ## `skill-creator` is required
 
 Use the `skill-creator` skill (Anthropic's skills plugin) for any `SKILL.md` work: drafting, reviewing, tuning descriptions, running evals. If it isn't available, say so and stop. The one exception is a typo or link fix, which doesn't need it, though its evals still run.
@@ -70,7 +79,7 @@ A change is done when every check that applies passes, and you've reported what 
 | Check | Command or place | Run when |
 | --- | --- | --- |
 | Unit tests: the scripts work and `check` is still read-only | `python3 -m unittest discover -s tests` | every change |
-| Example rules are valid | `python3 plugins/unlintable/scripts/validate_rules.py examples/rules` | every change |
+| Rule files are valid | `python3 plugins/unlintable/scripts/validate_rules.py`, once with `examples/rules` and once with `plugins/unlintable/rules` | every change |
 | The plugin is valid | `claude plugin validate .` | every change |
 | Skill evals: `check` follows its instructions | `plugins/unlintable/evals/check/` | `check` changes (see Change a skill) |
 | Rule evals: catches violations, leaves look-alikes alone | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | the rule changes, or `check`'s behaviour does |
@@ -82,7 +91,7 @@ Evals are real, billed model runs. How to run and write them is in [`evals/check
 
 ## Commits
 
-Conventional Commits with scopes `check`, `write-rule`, `rules`, `examples`: `fix(check): …`, `docs(rules): …`. Types: `feat`, `fix`, `docs`, `chore`, `refactor`. Stage files by explicit path, never `git add -A` or `git add .`: local drafts and tool output may be lying around. Work on a branch; merging, pushing and tagging need the owner's approval.
+Conventional Commits with scopes `check`, `write-rule`, `rules`, `examples`: `fix(check): …`, `docs(rules): …`. Types: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`. Stage files by explicit path, never `git add -A` or `git add .`: local drafts and tool output may be lying around. Work on a branch; merging, pushing and tagging need the owner's approval.
 
 ## Writing style
 
