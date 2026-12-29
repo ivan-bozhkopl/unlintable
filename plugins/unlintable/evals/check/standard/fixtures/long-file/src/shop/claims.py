@@ -23,13 +23,13 @@ def is_small_claim(amount: int) -> bool:
     return amount <= SMALL_CLAIM_LIMIT
 
 
-def refund_large_claim(order: Order, amount: int, agent: str, supervisor: str) -> None:
+def refund_large_claim(order: Order, amount: int, agent: str, team_lead: str) -> None:
     """Refund a large claim.
 
-    The agent prepares the claim, and the supervisor decides whether to pay it.
+    The agent prepares the claim, and the team lead decides whether to pay it.
     """
     if is_small_claim(amount):
-        raise ValueError("small claims don't need a supervisor")
+        raise ValueError("small claims don't need a team lead")
     order.status = "claim paid"
     gateway.refund(order.payment_id, amount)
     audit.record("large claim", order.id, amount=amount, prepared_by=agent)
