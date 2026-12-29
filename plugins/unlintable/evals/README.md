@@ -27,7 +27,7 @@ Unless a step says otherwise, run commands from the repository root. `check` rea
    | `check`, no rules | nothing | `evals/check/no-rules/cases` |
    | example rules | `cp -R examples/rules/RES-resilience /tmp/unlintable-eval/p/rules/`, then `rm -rf /tmp/unlintable-eval/p/evals/rules`, then `cp -R examples/evals /tmp/unlintable-eval/p/evals/rules` | `evals/rules` |
 
-3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --model claude-sonnet-5-6 --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case, and `--runs 1` while iterating (the default is 3).
+3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --model claude-sonnet-5-6 --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case, and `--runs 1` while iterating and before merging (without it each case runs 3 times).
 
 - On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), make the wrapper from [Rule evals](rules/README.md#on-macos) inside the copy instead, as `/tmp/unlintable-eval/p/evalbin/git`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
 - Results are written inside the copy, so the next `rm -rf` deletes them.
@@ -44,14 +44,17 @@ Unless a step says otherwise, run commands from the repository root. `check` rea
 | `check` Steps 4 and 5, or `rule-checker` | `review` |
 | `check` Step 6 (report) | `report` |
 | `check` "Never reported" | `review`, `scope` |
-| `check`'s description | `trigger` |
+| `check`'s description | `trigger`, and `--case stops-without-git` from `scope` |
 
-If a change fits no row, or you aren't sure, treat every group as affected. A change to `allowed-tools` also needs the [smoke test](#smoke-test).
+If a change fits no row, or you aren't sure, treat every group as affected.
+
+`trigger` passes when the skill doesn't fire, so `stops-without-git` checks that it still does. It catches a description that rules the skill out, not one that is only vague.
 
 **Before merging** a change to `check` or `rule-checker`:
 
-1. Run all of `check`'s evals once, including `no-rules`. `SKILL.md` is one prompt, so an edit to one step can break another.
-2. Run the affected groups once more.
+1. Run all of `check`'s evals once (`--runs 1`), including `no-rules`. `SKILL.md` is one prompt, so an edit to one step can break another.
+2. Run the affected groups once more (`--runs 1`).
+3. For a change to `check`, run the [smoke test](#smoke-test).
 
 **Example rule evals** (`examples/evals/`) run only when an example rule, its evals or the rule format changes. Treat them like an affected group.
 
@@ -70,6 +73,8 @@ A run passes when all its graders pass.
 The three runs of an affected case are the last one from iterating and the two before merging. The one from iterating counts only if nothing it tested has changed since, the model included. Otherwise run the case once more.
 
 A failed run counts. Don't repeat a case until it passes.
+
+When `--max-cost-usd` is hit, the tool exits with code 2 and marks the result partial. A case can still show ✓ after only some of its runs, so count the runs and do the missing ones.
 
 A fix resets runs:
 
