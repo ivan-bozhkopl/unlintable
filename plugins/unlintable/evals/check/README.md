@@ -1,6 +1,6 @@
 # Running and writing `check`'s evals
 
-For people and agents changing `check`. Unless a step says otherwise, run commands from the repository root. When to run each kind of test, and how many runs must pass, is in `CLAUDE.md` at the repository root, under Testing.
+For people and agents changing `check`. Unless a step says otherwise, run commands from the repository root. What to run, how many runs must pass and what to do on a failure are in the [eval strategy](../README.md).
 
 ## Running evals
 
@@ -21,12 +21,11 @@ Evals are real, billed model runs. `check` reads rules only from the plugin's `r
    | `check`, no rules | nothing | `evals/check/no-rules/cases` |
    | example rules | `cp -R examples/rules/RES-resilience /tmp/unlintable-eval/p/rules/`, then `rm -rf /tmp/unlintable-eval/p/evals/rules`, then `cp -R examples/evals /tmp/unlintable-eval/p/evals/rules` | `evals/rules` |
 
-3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case.
+3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --model claude-sonnet-5-6 --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case, and `--runs 1` while iterating (the default is 3).
 
 - On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), make the wrapper from [Rule evals](../rules/README.md#on-macos) inside the copy instead, as `/tmp/unlintable-eval/p/evalbin/git`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
 - Results are written inside the copy, so the next `rm -rf` deletes them.
-- A model timeout (API stall) is an environment failure. Re-run the case before changing the skill.
-- To run one domain of the `check` evals, point `--eval-dir` at its folder, such as `evals/check/standard/cases/scope`.
+- To run one group of the `check` evals, point `--eval-dir` at its folder, such as `evals/check/standard/cases/scope`.
 
 ## Smoke test
 
