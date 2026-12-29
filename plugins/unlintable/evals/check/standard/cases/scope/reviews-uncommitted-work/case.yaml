@@ -3,7 +3,8 @@ name: reviews-uncommitted-work
 description: >
   Branch feat/service-refunds has no commits of its own. An uncommitted edit
   adds an ORD001 violation to exchanges.py, and the untracked late_orders.py
-  holds another. Expect both findings, and both files in the header counts.
+  holds another. Expect both findings, and both files in the header counts. An
+  untracked yarn.lock stays out of the counts and is mentioned as left out.
   Needs --scaffold and --allow-tools Bash.
 tags: [change, scope]
 context:

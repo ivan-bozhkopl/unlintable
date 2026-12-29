@@ -41,6 +41,31 @@ def read_tool_list(path: Path, field: str) -> set[str]:
     return set()
 
 
+def read_field(path: Path, field: str) -> str | None:
+    """Read a one-line frontmatter field."""
+    for line in path.read_text(encoding="utf-8").split("---\n")[1].splitlines():
+        name, _, value = line.partition(":")
+        if name == field:
+            return value.strip()
+    return None
+
+
+class CheckRunsApartTests(unittest.TestCase):
+    def test_check_runs_forked_on_a_fixed_model_and_effort(self):
+        # When
+        settings = {field: read_field(CHECK_SKILL, field) for field in ("context", "model", "effort", "background")}
+
+        # Then: each one decides what a review costs, or whether the user gets the report in the same turn
+        self.assertEqual(settings, {"context": "fork", "model": "sonnet", "effort": "medium", "background": "false"})
+
+    def test_check_gets_the_request_it_cannot_read_from_the_conversation(self):
+        # When
+        text = CHECK_SKILL.read_text(encoding="utf-8")
+
+        # Then
+        self.assertIn("$ARGUMENTS", text)
+
+
 class CheckStaysReadOnlyTests(unittest.TestCase):
     def test_check_pre_approves_only_known_commands(self):
         # When

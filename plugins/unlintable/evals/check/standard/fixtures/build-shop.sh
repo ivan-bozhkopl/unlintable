@@ -8,7 +8,8 @@
 #                only batch_17.py breaks ORD001
 #   huge         the same with 320 files (4480 lines); only batch_017.py breaks ORD001
 #   uncommitted  clean, plus branch feat/service-refunds without commits: uncommitted edits
-#                exchanges.py and adds late_orders.py untracked (each breaks ORD001)
+#                exchanges.py and adds late_orders.py untracked (each breaks ORD001), and an
+#                untracked yarn.lock that a review leaves out
 #   helper       main holds base and helper, plus branch feat/shorter-audit with helper-change:
 #                the shared log_refund loses the approver, so repairs.py breaks ORD001
 #   folders      main holds base and folders (one ORD001 violation in support/, one in warehouse/)
@@ -72,6 +73,7 @@ case "$state" in
   uncommitted)
     git checkout -q -b feat/service-refunds
     cp -R "$here/uncommitted/." .
+    printf '# yarn lockfile v1\n' > yarn.lock
     ;;
   helper)
     git checkout -q -b feat/shorter-audit

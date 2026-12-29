@@ -30,6 +30,7 @@ tests/unlintable/                        unit tests for the scripts and check's 
 The skills and the rule format say how things work. These are choices that are easy to undo by accident while improving them, so changing one needs the owner's approval.
 
 - **`check` only reports and stays read-only.** It has no fix mode. Never loosen its `allowed-tools` or `disallowed-tools`, or the `rule-checker` agent's `tools`; `tests/unlintable/test_check_settings.py` guards those lists. Subagents don't inherit a skill's limits, so `check` fans out only to that agent. This prevents accidental edits but is not a sandbox, so the skill's instructions must still forbid writing through Bash.
+- **`check` runs forked, on Sonnet at medium effort.** A review then costs the same whatever model and history the session has, and the evals run on the model users get. The fork doesn't see the conversation, so the request reaches it only through `$ARGUMENTS`.
 - **Only rule files are rules, and only for judgment.** Nothing a linter could decide, nothing read from a project's own docs, and no rules stored in the reviewed project: a team shares them through its copy of the plugin.
 - **Precision beats recall.** A false alarm costs trust; a missed finding costs little.
 - **Skills never contain a rule.** Behaviour that belongs to one rule goes in that rule file.

@@ -114,7 +114,9 @@ The end of the report shows what was covered:
 - **`Skipped:`** the rules that didn't, and why. If nothing is listed under `Checked:`, "No findings." doesn't mean the code passed.
 - **`Config issues:`** rule files that are broken and were not used.
 
-`check` only reports, and blocks file edits for the rest of that turn. To fix a finding, ask in your next message.
+`check` only reports. To fix a finding, ask after you have the report.
+
+It runs apart from your conversation on Sonnet, whatever model your session uses, which keeps the cost down. To change that, edit `model:` in `plugins/unlintable/skills/check/SKILL.md` in your copy. It leaves out lockfiles, minified files and generated code unless you name the file.
 
 ## Writing rules
 
