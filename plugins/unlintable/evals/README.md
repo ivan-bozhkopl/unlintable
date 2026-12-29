@@ -74,7 +74,7 @@ The three runs of an affected case are the last one from iterating and the two b
 
 A failed run counts. Don't repeat a case until it passes.
 
-When `--max-cost-usd` is hit, the tool exits with code 2 and marks the result partial. A case can still show ✓ after only some of its runs, so count the runs and do the missing ones.
+When `--max-cost-usd` is hit, the tool exits with code 2 and marks the result partial. A case can still show ✓ after only some of its runs, so count the runs and do the missing ones. Redo any run with a grader marked `skipped: cost ceiling` too: it wasn't fully graded, pass or fail.
 
 A fix resets runs:
 
@@ -101,7 +101,7 @@ Evals run with `--allow-tools Bash`, which allows every Bash command, so they ca
 
 1. Make a scratch git repo (`git init`, a commit on `main`, then `git switch -c feat/smoke`) with one uncommitted Python file holding a `requests.get(url)` call with no timeout.
 2. Prepare the plugin copy as in step 1 of "Running evals", and copy `examples/rules/RES-resilience` into its `rules/`.
-3. From the scratch repo, run `claude -p "/unlintable:check against RES001" --plugin-dir /tmp/unlintable-eval/p --output-format json`.
+3. From the scratch repo, run `claude -p "/unlintable:check against RES001" --model claude-sonnet-5-6 --plugin-dir /tmp/unlintable-eval/p --output-format json`.
 4. Expect one RES001 finding on that line in `result`, and an empty `permission_denials`.
 
 ## Writing evals
