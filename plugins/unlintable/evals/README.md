@@ -27,7 +27,7 @@ Unless a step says otherwise, run commands from the repository root. `check` rea
    | `check`, no rules | nothing | `evals/check/no-rules/cases` |
    | example rules | `cp -R examples/rules/RES-resilience /tmp/unlintable-eval/p/rules/`, then `rm -rf /tmp/unlintable-eval/p/evals/rules`, then `cp -R examples/evals /tmp/unlintable-eval/p/evals/rules` | `evals/rules` |
 
-3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --model claude-sonnet-5-6 --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash`. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case, and `--runs 1` while iterating and before merging (without it each case runs 3 times).
+3. Run `claude plugin eval /tmp/unlintable-eval/p --eval-dir <dir> --model claude-sonnet-5-6 --ablation none --scaffold --trust-plugin --no-publish --max-cost-usd <n> --allow-tools Bash -j 4`. `-j 4` runs four at once, at the same cost; lower it if you hit rate limits. `--no-publish` keeps the report local instead of publishing it to claude.ai. Add `--case <name>` to run one case, and `--runs 1` while iterating and before merging (without it each case runs 3 times).
 
 - On macOS, if git fails inside the eval sandbox (an `xcrun` error, or a low score where `check` reviewed nothing), make the wrapper from [Rule evals](rules/README.md#on-macos) inside the copy instead, as `/tmp/unlintable-eval/p/evalbin/git`, and put `/private/tmp/unlintable-eval/p/evalbin` first on `PATH`. The sandbox can't read a wrapper outside the copy, or one reached through `/tmp`. In step 3, give `/private/tmp/unlintable-eval/p` as the target.
 - Results are written inside the copy, so the next `rm -rf` deletes them.
