@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: ignores-style-check
+description: >
+  The skill's description rules out style checks. The prompt asks for one on
+  branch feat/returns and never mentions team rules, so check must not be
+  called. With that sentence removed from the description, it is called.
+  Needs --scaffold and --allow-tools Bash.
+tags: [trigger]
+context:
+  scaffold_script: place-files.sh

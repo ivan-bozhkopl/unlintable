@@ -4,4 +4,4 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Agent]
 ---
 
-Do a security review of src/.
+Check my branch for style issues before I open a PR.
