@@ -15,7 +15,7 @@ plugins/unlintable/
   agents/rule-checker.md                 read-only agent that check fans out to
   rules/README.md                        the rule format (only file upstream)
   scripts/validate_rules.py              checks rule files against the format
-  evals/README.md                        when to run evals and what passes
+  evals/README.md                        how to run evals and what passes
   evals/check/                           skill evals for check, with invented rules
   evals/rules/README.md                  how teams test their rules (only file upstream)
 examples/rules/RES-resilience/           example rules RES001, RES002 (status: draft)
@@ -47,7 +47,7 @@ These keep the public repo generic. A team's copy doesn't follow them.
 ### Change a skill
 1. Invoke `skill-creator` (see below).
 2. Keep prescribed shell commands to one plain command per Bash call: no `$(…)`, pipes, `&&`, `cd`, `echo` or `cat`. The frontmatter `allowed-tools` patterns only pre-approve plain commands, so anything else prompts the user.
-3. For a behaviour change to `check`, add or adjust a case ([how](plugins/unlintable/evals/check/README.md#writing-evals)), then run evals as the [eval strategy](plugins/unlintable/evals/README.md) says. Evals are billed: say what you will run and what it may cost, and ask first. If one fails before merge, stop and report it.
+3. For a behaviour change to `check`, add or adjust a case ([how](plugins/unlintable/evals/README.md#writing-evals)), then run evals as the [eval strategy](plugins/unlintable/evals/README.md) says. Evals are billed: say what you will run and what it may cost, and ask first. If one fails before merge, stop and report it.
 4. If the report output changed, update the sample in `README.md`.
 
 ### Fix a false alarm or tune a rule
@@ -81,11 +81,11 @@ A change is done when every check that applies passes, and you've reported what 
 | The plugin is valid | `claude plugin validate .` | every change |
 | Skill evals: `check` follows its instructions | `plugins/unlintable/evals/check/` | `check` or `rule-checker` changes |
 | Rule evals: catches violations, leaves look-alikes alone | `examples/evals/`; a team's own in its copy's `plugins/unlintable/evals/rules/` | an example rule, its evals or the rule format changes; a team's own when its rule changes |
-| Smoke test: no permission denials, expected finding | [the steps](plugins/unlintable/evals/check/README.md#smoke-test) | `check` changes |
+| Smoke test: no permission denials, expected finding | [the steps](plugins/unlintable/evals/README.md#smoke-test) | `check` changes |
 
 Each folder under `tests/` needs an empty `__init__.py`, or it is skipped.
 
-Evals are real, billed model runs. What to run, when a change passes and what to do on a failure are in [`evals/README.md`](plugins/unlintable/evals/README.md). How to run and write them is in [`evals/check/README.md`](plugins/unlintable/evals/check/README.md).
+Evals are real, billed model runs. How to run and write them, when a change passes and what to do on a failure are in [`evals/README.md`](plugins/unlintable/evals/README.md).
 
 ## Commits
 
